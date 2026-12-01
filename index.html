@@ -392,6 +392,13 @@
                     </div>
 
                     <input type="url" id="ed-url" oninput="handleUrlInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://... (Pega aquí el enlace de imagen o video .mp4)">
+
+                    <div id="ed-preview-box" class="hidden rounded-xl overflow-hidden bg-black/90 flex justify-center">
+                        <img id="ed-prev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Preview" class="hidden max-h-40 object-contain">
+                        <video id="ed-prev-vid" controls playsinline class="hidden max-h-40 object-contain"></video>
+                    </div>
+                </div>
+
                 <!-- Nueva Sección: Canción Dedicada (Spotify, Apple Music, YT Music, Deezer) -->
                 <div class="bg-black/5 p-3.5 rounded-2xl border border-black/10 space-y-2">
                     <div class="flex items-center justify-between">
@@ -506,17 +513,6 @@
                         </button>
                     </div>
                     <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        <span>✂️</span> <span data-i18n="shortenBtn">Acortar Enlace (Link Corto Gratis)</span>
-                    </button>
-                </div>
-
-                <!-- Aviso si subió archivos locales pesados desde su PC -->
-                <div id="local-media-notice" class="hidden bg-amber-50 border border-amber-300 p-3.5 rounded-2xl text-xs text-amber-900 leading-relaxed">
-                    <strong data-i18n="heavyMediaTitle">📸 Subiste fotos o videos desde tu dispositivo:</strong>
-                    <span data-i18n="heavyMediaDesc">Como los archivos de video/foto son pesados para una URL, descarga el archivo interactivo abajo para enviárselo completo.</span>
-                </div>
-
-                    <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2.5 rounded-xl bg-[#24070c] text-[#f5d98e] hover:opacity-95 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md">
                         <span>✂️</span> <span data-i18n="shortenBtn">Acortar Enlace (Link Corto Gratis)</span>
                     </button>
                 </div>
