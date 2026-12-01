@@ -15,9 +15,6 @@
     <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- Video.js (Reproductor de video profesional) -->
-    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
-    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -124,25 +121,6 @@
 
         .theme-glow {
             background-color: var(--glow);
-        }
-
-        /* Personalización elegante para Video.js */
-        .video-js.vjs-love-theme {
-            border-radius: 1rem;
-            overflow: hidden;
-            width: 100%;
-            max-height: 18rem;
-        }
-        .video-js.vjs-love-theme .vjs-big-play-button {
-            background-color: rgba(36, 7, 12, 0.85);
-            border-color: #e8c15a;
-            color: #f5d98e;
-            border-radius: 9999px;
-            width: 3.5rem;
-            height: 3.5rem;
-            line-height: 3.3rem;
-            margin-left: -1.75rem;
-            margin-top: -1.75rem;
         }
     </style>
 </head>
@@ -380,22 +358,22 @@
                     </div>
 
                     <label class="flex flex-col items-center justify-center w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-black/25 hover:border-[#b08222] bg-white cursor-pointer text-center transition">
-                        <span class="text-xs font-bold" data-i18n="uploadPcBtn">📁 Subir foto o video desde tu dispositivo</span>
-                        <input type="file" id="ed-file" accept="image/*,video/*" onchange="handleDeviceFile(event)" class="hidden">
-                    </label>
-
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <span class="text-[11px] opacity-70">Sube en Pomf.lain.la:</span>
-                        <a href="https://pomf.lain.la/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#24070c] text-[#f5d98e] text-[11px] font-bold hover:opacity-90 transition shrink-0">
-                            🚀 Abrir Pomf.lain.la ↗
-                        </a>
+                <!-- Foto desde PC o URL -->
+                <div class="bg-black/5 p-3.5 rounded-2xl border border-black/10 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold" data-i18n="labelMedia">Foto (Opcional)</label>
+                        <button type="button" id="btn-clear-media" onclick="clearModalMedia()" class="hidden text-[11px] text-red-600 font-bold hover:underline" data-i18n="removeMedia">Quitar</button>
                     </div>
 
-                    <input type="url" id="ed-url" oninput="handleUrlInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://pomf2.lain.la/f/... (Enlace directo de imagen o video)">
+                    <label class="flex flex-col items-center justify-center w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-black/25 hover:border-[#b08222] bg-white cursor-pointer text-center transition">
+                        <span class="text-xs font-bold" data-i18n="uploadPcBtn">📁 Subir foto desde tu dispositivo</span>
+                        <input type="file" id="ed-file" accept="image/*" onchange="handleDeviceFile(event)" class="hidden">
+                    </label>
+
+                    <input type="url" id="ed-url" oninput="handleUrlInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://... (URL directa de imagen)">
 
                     <div id="ed-preview-box" class="hidden rounded-xl overflow-hidden bg-black/90 flex justify-center">
-                        <img id="ed-prev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Preview" class="hidden max-h-40 object-contain">
-                        <video id="ed-prev-vid" controls playsinline class="hidden max-h-40 object-contain"></video>
+                        <img id="ed-prev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Preview" class="max-h-40 object-contain">
                     </div>
                 </div>
 
@@ -463,9 +441,6 @@
                 <div class="mb-5 flex justify-center">
                     <div id="rev-emoji" class="w-20 h-20 rounded-2xl bg-black/5 flex items-center justify-center text-5xl">❤️</div>
                     <img id="rev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Memory" class="hidden w-full max-h-72 object-contain rounded-2xl shadow-md">
-                    <div id="rev-vid-wrapper" class="hidden w-full">
-                        <video id="rev-vid" class="video-js vjs-love-theme vjs-big-play-centered" controls preload="auto" playsinline></video>
-                    </div>
                 </div>
                 <h3 id="rev-title" class="font-serif text-2xl sm:text-3xl font-bold mb-3"></h3>
                 <p id="rev-message" class="text-sm sm:text-base opacity-85 leading-relaxed whitespace-pre-line mb-6"></p>
@@ -565,10 +540,10 @@
                 labelTitle: "Título",
                 labelMessage: "Mensaje especial",
                 labelCoupon: "Cupón / Vale especial (Opcional)",
-                labelMedia: "Foto o Video (Opcional)",
+                labelMedia: "Foto (Opcional)",
                 labelMusic: "🎵 Canción dedicada (Opcional)",
                 removeMedia: "Quitar",
-                uploadPcBtn: "📁 Subir foto o video desde tu dispositivo",
+                uploadPcBtn: "📁 Subir foto desde tu dispositivo",
                 resetDoorBtn: "Restaurar",
                 cancelBtn: "Cancelar",
                 saveBtn: "Guardar",
@@ -618,10 +593,10 @@
                 labelTitle: "Title",
                 labelMessage: "Special message",
                 labelCoupon: "Special Coupon / Voucher (Optional)",
-                labelMedia: "Photo or Video (Optional)",
+                labelMedia: "Photo (Optional)",
                 labelMusic: "🎵 Dedicated Song (Optional)",
                 removeMedia: "Remove",
-                uploadPcBtn: "📁 Upload photo or video from your device",
+                uploadPcBtn: "📁 Upload photo from your device",
                 resetDoorBtn: "Reset",
                 cancelBtn: "Cancel",
                 saveBtn: "Save",
@@ -735,7 +710,6 @@
         let modalMediaType = 'none';
         let openedRecipientDoors = [];
         let currentCalendarStorageKey = 'loveadvent_opened_default';
-        let vjsPlayerInstance = null;
 
         // Abre o crea la base de datos local IndexedDB
         function openDB() {
@@ -1034,7 +1008,7 @@
                             </span>
                             <div class="flex items-center gap-1">
                                 ${hasMusic ? `<span class="text-xs">🎵</span>` : ''}
-                                ${hasMedia ? `<span class="text-xs">${door.mediaType === 'video' ? '🎥' : '🖼️'}</span>` : ''}
+                                ${hasMedia ? `<span class="text-xs">🖼️</span>` : ''}
                             </div>
                         </div>
                         <div class="my-auto flex flex-col items-center">
@@ -1117,7 +1091,7 @@
                         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                         const hdDataUrl = canvas.toDataURL('image/jpeg', 0.78);
 
-                        // Generar también versión ultra-compacta (320px) por si falla la nube, para que viaje dentro de la URL
+                        // Generar también versión ultra-compacta (300px) por si falla la nube, para que viaje dentro de la URL
                         const miniCanvas = document.createElement('canvas');
                         const miniMax = 300;
                         let mw = img.width, mh = img.height;
@@ -1131,95 +1105,28 @@
                         document.getElementById('ed-url').value = '';
                         updateModalPreview();
 
-                        // Intentar subir versión HD a la nube (ImgBB / freeimage.host)
+                        // Intentar subir versión HD a la nube (ImgBB / pomf.lain.la)
                         await uploadMediaToPublicHost(hdDataUrl, 'photo.jpg', 'image');
                     };
                     img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
-            } else if (file.type.startsWith('video/')) {
-                const reader = new FileReader();
-                reader.onload = async (ev) => {
-                    modalMediaData = ev.target.result;
-                    modalMediaType = 'video';
-                    document.getElementById('ed-url').value = '';
-                    updateModalPreview();
-                    await uploadMediaToPublicHost(file, file.name || 'video.mp4', 'video');
-                };
-                reader.readAsDataURL(file);
             }
         }
 
-        // Sube fotos y videos directamente a pomf.lain.la (CORS nativo + enlace directo crudo) con respaldos
+        // Sube fotos directamente a la nube con respaldo local comprimido en el enlace
         async function uploadMediaToPublicHost(fileOrDataUrl, filename, type) {
-            showToast(type === 'video' ? "Subiendo video a pomf.lain.la/upload.php..." : "Subiendo foto a pomf.lain.la/upload.php...", "🚀");
-
-            // Preparar File/Blob real con nombre explícito para que pomf.lain.la/upload.php reconozca files[]
-            let finalName = filename || (type === 'video' ? 'video.mp4' : 'photo.jpg');
-            let uploadFileObj = fileOrDataUrl;
-
-            if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.startsWith('data:')) {
-                const mimeMatch = fileOrDataUrl.match(/^data:([^;]+);base64,(.+)$/);
-                const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-                const base64Clean = mimeMatch ? mimeMatch[2] : fileOrDataUrl.split(',')[1];
-                const byteChars = atob(base64Clean);
-                const byteNumbers = new Array(byteChars.length);
-                for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
-                uploadFileObj = new File([new Uint8Array(byteNumbers)], finalName, { type: mimeType });
-            } else if (fileOrDataUrl instanceof Blob && !(fileOrDataUrl instanceof File)) {
-                uploadFileObj = new File([fileOrDataUrl], finalName, { type: fileOrDataUrl.type || 'application/octet-stream' });
-            }
-
-            // 1. Endpoint oficial de pomf.lain.la/upload.php enviando files[]
-            try {
-                if (!uploadFileObj || (uploadFileObj.size !== undefined && uploadFileObj.size === 0)) {
-                    throw new Error("No input file(s)");
-                }
-
-                const fdPomf = new FormData();
-                fdPomf.append('files[]', uploadFileObj, finalName);
-
-                const resPomf = await fetch('https://pomf.lain.la/upload.php', {
-                    method: 'POST',
-                    body: fdPomf
-                });
-
-                if (resPomf.ok) {
-                    const dataPomf = await resPomf.json();
-                    if (dataPomf && dataPomf.success && Array.isArray(dataPomf.files) && dataPomf.files[0]?.url) {
-                        const directUrl = dataPomf.files[0].url;
-                        modalMediaData = directUrl;
-                        modalMediaType = type;
-                        document.getElementById('ed-url').value = directUrl;
-                        updateModalPreview();
-                        showToast(type === 'video' ? "✅ ¡Video subido a pomf.lain.la!" : "✅ ¡Foto subida a pomf.lain.la!", "🎉");
-                        return;
-                    }
-                    if (dataPomf && dataPomf.description) {
-                        console.warn("pomf.lain.la/upload.php response:", dataPomf);
-                    }
-                }
-            } catch (ePomf) {
-                console.warn("pomf.lain.la/upload.php error:", ePomf);
-            }
-
-            if (type === 'video') {
-                showToast("Si no subió automático, ábrelo en Pomf.lain.la ↗ y pega aquí el enlace", "🚀");
-                return;
-            }
-
             showToast("Subiendo foto...", "☁️");
 
-            // Respaldo para imágenes: ImgBB (sin alterar enlaces pegados manualmente)
             let base64Clean = '';
             if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.includes(',')) {
                 base64Clean = fileOrDataUrl.split(',')[1];
-            } else if (uploadFileObj instanceof Blob) {
+            } else if (fileOrDataUrl instanceof Blob) {
                 base64Clean = await new Promise((resolve) => {
                     const r = new FileReader();
                     r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
                     r.onerror = () => resolve('');
-                    r.readAsDataURL(uploadFileObj);
+                    r.readAsDataURL(fileOrDataUrl);
                 });
             }
 
@@ -1247,16 +1154,14 @@
                 }
             }
 
-            // Si no se subió a ImgBB, mantener versión compacta incrustada sin crear URLs externas falsas
             showToast("✅ Foto lista dentro del enlace", "📸");
         }
 
         function handleUrlInput(val) {
             const trimmed = val.trim();
             if (trimmed.startsWith('http')) {
-                // Conservar exactamente la URL pegada por el usuario (ej. https://pomf2.lain.la/f/...)
                 modalMediaData = trimmed;
-                modalMediaType = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(trimmed) || trimmed.includes('pomf2.lain.la/f/') ? 'video' : 'image';
+                modalMediaType = 'image';
             } else if (!trimmed && !modalMediaData.startsWith('data:')) {
                 modalMediaData = '';
                 modalMediaType = 'none';
@@ -1267,27 +1172,17 @@
         function updateModalPreview() {
             const box = document.getElementById('ed-preview-box');
             const img = document.getElementById('ed-prev-img');
-            const vid = document.getElementById('ed-prev-vid');
             const clearBtn = document.getElementById('btn-clear-media');
 
             if (!modalMediaData) {
                 box.classList.add('hidden');
                 clearBtn.classList.add('hidden');
-                vid.pause();
                 return;
             }
             box.classList.remove('hidden');
             clearBtn.classList.remove('hidden');
-            if (modalMediaType === 'video') {
-                img.classList.add('hidden');
-                vid.src = modalMediaData;
-                vid.classList.remove('hidden');
-            } else {
-                vid.classList.add('hidden');
-                vid.pause();
-                img.src = modalMediaData;
-                img.classList.remove('hidden');
-            }
+            img.src = modalMediaData;
+            img.classList.remove('hidden');
         }
 
         function clearModalMedia() {
@@ -1464,68 +1359,20 @@
             document.getElementById('rev-message').textContent = door.message;
 
             const imgEl = document.getElementById('rev-img');
-            const vidWrapper = document.getElementById('rev-vid-wrapper');
             const emojiEl = document.getElementById('rev-emoji');
 
-            if (vjsPlayerInstance) {
-                vjsPlayerInstance.pause();
-            }
-
             if (door.image && door.image.trim() !== '') {
-                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(door.image) || door.image.includes('tmpfiles.org/dl/') || door.image.includes('file.io/');
-                if (isVideo) {
-                    imgEl.classList.add('hidden');
-                    emojiEl.classList.add('hidden');
-                    vidWrapper.classList.remove('hidden');
-
-                    if (!vjsPlayerInstance && typeof videojs === 'function') {
-                        vjsPlayerInstance = videojs('rev-vid', {
-                            fluid: true,
-                            responsive: true,
-                            controls: true,
-                            preload: 'auto'
-                        });
-                    }
-
-                    // Intentar reproducir directo y, si el host bloquea streaming parcial, convertir a Blob reproducible
-                    loadVideoIntoPlayer(door.image);
-                } else {
-                    vidWrapper.classList.add('hidden');
-                    emojiEl.classList.add('hidden');
-                    imgEl.src = door.image;
-                    imgEl.classList.remove('hidden');
-                }
+                emojiEl.classList.add('hidden');
+                imgEl.src = door.image;
+                imgEl.classList.remove('hidden');
             } else {
                 imgEl.classList.add('hidden');
-                vidWrapper.classList.add('hidden');
                 emojiEl.textContent = door.emoji || '❤️';
                 emojiEl.classList.remove('hidden');
             }
 
-            // Reproductor de música dedicada
-            const musicBox = document.getElementById('rev-music-box');
-            const musicEmbed = document.getElementById('rev-music-embed');
-            const musicLink = document.getElementById('rev-music-link');
-            musicEmbed.innerHTML = '';
-
-            const parsedMusic = parseMusicPlatform(door.music);
-            if (parsedMusic) {
-                musicBox.classList.remove('hidden');
-                if (parsedMusic.embedUrl) {
-                    musicEmbed.innerHTML = `<iframe src="${parsedMusic.embedUrl}" width="100%" height="${parsedMusic.height}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" class="rounded-2xl"></iframe>`;
-                }
-                musicLink.href = parsedMusic.originalUrl;
-                document.getElementById('rev-music-icon').textContent = parsedMusic.icon;
-                document.getElementById('rev-music-btn-text').textContent = appState.lang === 'es'
-                    ? `Abrir en ${parsedMusic.platform}`
-                    : `Open in ${parsedMusic.platform}`;
-                musicLink.classList.remove('hidden');
-            } else {
-                musicBox.classList.add('hidden');
-                musicLink.classList.add('hidden');
-            }
-
             const couponBox = document.getElementById('rev-coupon-box');
+
             if (door.coupon && door.coupon.trim() !== '') {
                 document.getElementById('rev-coupon-text').textContent = door.coupon;
                 couponBox.classList.remove('hidden');
@@ -1533,69 +1380,57 @@
                 couponBox.classList.add('hidden');
             }
 
+            const musicBox = document.getElementById('rev-music-box');
+            const musicEmbed = document.getElementById('rev-music-embed');
+            const musicLink = document.getElementById('rev-music-link');
+            musicEmbed.innerHTML = '';
+
+            const parsedMusic = parseMusicPlatform(door.music || '');
+            if (parsedMusic && musicBox) {
+                musicBox.classList.remove('hidden');
+                if (parsedMusic.embedUrl) {
+                    const iframe = document.createElement('iframe');
+                    iframe.src = parsedMusic.embedUrl;
+                    iframe.width = '100%';
+                    iframe.height = String(parsedMusic.height || 152);
+                    iframe.frameBorder = '0';
+                    iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+                    iframe.loading = 'lazy';
+                    iframe.className = 'w-full rounded-2xl';
+                    musicEmbed.appendChild(iframe);
+                }
+                if (musicLink) {
+                    musicLink.href = parsedMusic.originalUrl;
+                    document.getElementById('rev-music-icon').textContent = parsedMusic.icon;
+                    document.getElementById('rev-music-btn-text').textContent = `Abrir en ${parsedMusic.platform}`;
+                    musicLink.classList.remove('hidden');
+                }
+            } else if (musicBox) {
+                musicBox.classList.add('hidden');
+            }
+
             openModal('modal-reveal');
-        }
-
-        // Carga el video en Video.js con respaldo automático a Blob si el servidor remoto bloquea Range requests
-        async function loadVideoIntoPlayer(videoUrl) {
-            if (!vjsPlayerInstance) return;
-            vjsPlayerInstance.src({ src: videoUrl, type: 'video/mp4' });
-
-            // Si falla la carga directa en 2.5s o dispara error, descargarlo como Blob en memoria para reproducirlo al 100%
-            let fallbackTriggered = false;
-            const triggerBlobFallback = async () => {
-                if (fallbackTriggered || videoUrl.startsWith('data:') || videoUrl.startsWith('blob:')) return;
-                fallbackTriggered = true;
-                try {
-                    const res = await fetch(videoUrl);
-                    if (res.ok) {
-                        const blob = await res.blob();
-                        const mp4Blob = new Blob([blob], { type: 'video/mp4' });
-                        const blobUrl = URL.createObjectURL(mp4Blob);
-                        vjsPlayerInstance.src({ src: blobUrl, type: 'video/mp4' });
-                        vjsPlayerInstance.load();
-                    }
-                } catch (e) {
-                    console.warn("Fallback Blob video:", e);
-                }
-            };
-
-            vjsPlayerInstance.one('error', triggerBlobFallback);
-            setTimeout(() => {
-                if (vjsPlayerInstance && vjsPlayerInstance.readyState() === 0) {
-                    triggerBlobFallback();
-                }
-            }, 2500);
         }
 
         // =====================================================================
         // 7. COMPARTIR ENLACE COMPRIMIDO
         // =====================================================================
         function openShareModal() {
-            const hasUnuploadedVideo = appState.doors.some(d => d.image && d.image.startsWith('data:video'));
             const notice = document.getElementById('local-media-notice');
-
-            if (hasUnuploadedVideo) {
-                notice.classList.remove('hidden');
-            } else {
-                notice.classList.add('hidden');
-            }
+            if (notice) notice.classList.add('hidden');
 
             const compactPayload = {
                 t: appState.theme,
                 c: appState.cover,
-                doors: appState.doors.map(d => {
-                    const isVideoData = d.image && d.image.startsWith('data:video');
-                    return {
-                        e: d.emoji,
-                        t: d.title,
-                        m: d.message,
-                        c: d.coupon || '',
-                        s: d.music || '',
-                        i: (d.image && !isVideoData) ? d.image : '',
-                        y: (d.image && !isVideoData) ? (d.mediaType || 'image') : 'none'
-                    };
-                })
+                doors: appState.doors.map(d => ({
+                    e: d.emoji,
+                    t: d.title,
+                    m: d.message,
+                    c: d.coupon || '',
+                    s: d.music || '',
+                    i: d.image || '',
+                    y: d.image ? 'image' : 'none'
+                }))
             };
 
             const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
@@ -1731,9 +1566,6 @@
 
         function closeModal(id) {
             if (id === 'modal-reveal') {
-                if (vjsPlayerInstance) {
-                    vjsPlayerInstance.pause();
-                }
                 const musicEmbed = document.getElementById('rev-music-embed');
                 if (musicEmbed) { musicEmbed.innerHTML = ''; }
             }
