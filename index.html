@@ -370,6 +370,16 @@
                     </div>
                 </div>
 
+                <!-- Nueva Sección: Canción Dedicada (Spotify, Apple Music, YT Music, Deezer) -->
+                <div class="bg-black/5 p-3.5 rounded-2xl border border-black/10 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold" data-i18n="labelMusic">🎵 Canción dedicada (Opcional)</label>
+                        <span class="text-[10px] opacity-65 font-semibold">Spotify • Apple • YT Music • Deezer</span>
+                    </div>
+                    <input type="url" id="ed-music" oninput="updateMusicPreview(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://open.spotify.com/track/... o Apple Music / YT Music / Deezer">
+                    <div id="ed-music-badge" class="hidden text-[11px] font-bold text-emerald-700 flex items-center gap-1.5"></div>
+                </div>
+
                 <div class="flex items-center justify-between pt-3 border-t border-black/10">
                     <button type="button" onclick="resetSingleDoor()" class="text-xs opacity-60 hover:opacity-100 underline" data-i18n="resetDoorBtn">Restaurar</button>
                     <div class="flex gap-2">
@@ -432,6 +442,16 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#b08222] block mb-1">🎟️ Love Coupon</span>
                     <p id="rev-coupon-text" class="font-serif font-bold text-lg"></p>
                 </div>
+
+                <!-- Reproductor / Tarjeta de Canción Dedicada -->
+                <div id="rev-music-box" class="hidden mb-6 text-left">
+                    <div id="rev-music-embed" class="rounded-2xl overflow-hidden shadow-md"></div>
+                    <a id="rev-music-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-2 w-full py-3 px-4 rounded-2xl bg-[#24070c] text-[#f5d98e] font-bold text-xs flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition">
+                        <span id="rev-music-icon">🎧</span>
+                        <span id="rev-music-btn-text">Escuchar canción dedicada</span>
+                    </a>
+                </div>
+
                 <button type="button" onclick="closeModal('modal-reveal')" class="px-8 py-3 rounded-xl text-xs font-bold bg-[#24070c] text-[#fdfbf7] shadow-md" data-i18n="closeGiftBtn">
                     Guardar en mi corazón ❤️
                 </button>
@@ -526,6 +546,7 @@
                 labelMessage: "Mensaje especial",
                 labelCoupon: "Cupón / Vale especial (Opcional)",
                 labelMedia: "Foto o Video (Opcional)",
+                labelMusic: "🎵 Canción dedicada (Opcional)",
                 removeMedia: "Quitar",
                 uploadPcBtn: "📁 Subir foto o video desde tu dispositivo",
                 resetDoorBtn: "Restaurar",
@@ -578,6 +599,7 @@
                 labelMessage: "Special message",
                 labelCoupon: "Special Coupon / Voucher (Optional)",
                 labelMedia: "Photo or Video (Optional)",
+                labelMusic: "🎵 Dedicated Song (Optional)",
                 removeMedia: "Remove",
                 uploadPcBtn: "📁 Upload photo or video from your device",
                 resetDoorBtn: "Reset",
@@ -608,30 +630,30 @@
         };
 
         const DEFAULT_DOORS_ES = [
-            { day: 1, emoji: "🎄", title: "Día 1: Nuestro comienzo", message: "Hoy empieza diciembre y no hay mejor forma de vivir este mes que a tu lado. Gracias por iluminar mis días.", coupon: "Vale por un abrazo de oso de 2 minutos", image: "", mediaType: "none", customized: false },
-            { day: 2, emoji: "☕", title: "Contigo todo sabe mejor", message: "Hasta los momentos más simples se vuelven mis favoritos cuando estás tú.", coupon: "Vale por tu bebida favorita invitada por mí", image: "", mediaType: "none", customized: false },
-            { day: 3, emoji: "✨", title: "Tu sonrisa", message: "Si pudiera pedir un deseo cada vez que sonríes, ya tendría todo lo que necesito en esta vida.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 4, emoji: "🎬", title: "Noche de pelis", message: "No importa qué película pongamos, siempre termino viéndote a ti.", coupon: "Vale por elegir la película + palomitas", image: "", mediaType: "none", customized: false },
-            { day: 5, emoji: "💌", title: "Lo que admiro de ti", message: "Admiro tu corazón tan noble y la manera en que haces especiales mis días.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 6, emoji: "🎶", title: "Nuestra canción", message: "Cada vez que suena música romántica, mi mente viaja directo hacia ti.", coupon: "Dedicarte una canción hoy", image: "", mediaType: "none", customized: false },
-            { day: 7, emoji: "🌙", title: "Bajo las mismas estrellas", message: "Pensar en ti antes de dormir siempre me da paz.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 8, emoji: "🍫", title: "Algo dulce para ti", message: "Eres más dulce que cualquier postre navideño, pero hoy mereces un antojo.", coupon: "Vale por tu chocolate favorito", image: "", mediaType: "none", customized: false },
-            { day: 9, emoji: "📸", title: "Nuestros recuerdos", message: "Amo cada foto, cada risa y cada aventura que hemos construido juntos.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 10, emoji: "🧸", title: "Mi lugar seguro", message: "Cuando te abrazo siento que el mundo se detiene. Eres mi hogar.", coupon: "Vale por un masaje relajante", image: "", mediaType: "none", customized: false },
-            { day: 11, emoji: "🌟", title: "11:11", message: "Mi deseo ya se cumplió el día que llegaste a mi vida.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 12, emoji: "🍽️", title: "Cita especial", message: "Ya llegamos a la mitad del calendario y quiero consentirte.", coupon: "Vale por una cena romántica juntos", image: "", mediaType: "none", customized: false },
-            { day: 13, emoji: "❄️", title: "Calor contigo", message: "Estar contigo siempre me mantiene el corazón calientito.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 14, emoji: "🥰", title: "Tus detalles", message: "Amo cada pequeño gesto tuyo que me enamora un poquito más cada día.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 15, emoji: "💆‍♀️", title: "Día de consentirte", message: "Hoy no tienes que preocuparte por nada, solo déjate querer.", coupon: "Vale por un día libre de estrés", image: "", mediaType: "none", customized: false },
-            { day: 16, emoji: "🌅", title: "Un futuro juntos", message: "Me emociona pensar en todas las Navidades que celebraremos juntos.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 17, emoji: "🍩", title: "Antojo de tarde", message: "Porque te amo y te mereces todo lo bonito de este mundo.", coupon: "Vale por un postre juntos", image: "", mediaType: "none", customized: false },
-            { day: 18, emoji: "💃", title: "Baile en la sala", message: "Contigo cualquier lugar del mundo se vuelve mágico.", coupon: "Vale por un baile lento juntos", image: "", mediaType: "none", customized: false },
-            { day: 19, emoji: "🔥", title: "Me encantas", message: "Me vuelves loco de pies a cabeza.", coupon: "Vale por una noche de besos", image: "", mediaType: "none", customized: false },
-            { day: 20, emoji: "🧭", title: "Aventura espontánea", message: "Contigo iría hasta el fin del mundo.", coupon: "Vale por un paseo sorpresa", image: "", mediaType: "none", customized: false },
-            { day: 21, emoji: "🥂", title: "Brindo por nosotros", message: "Por todo lo que somos hoy y por todo lo que viene.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 22, emoji: "🎁", title: "Casi llega Navidad", message: "Tú eres mi mejor regalo todo el año.", coupon: "Vale por un deseo hoy", image: "", mediaType: "none", customized: false },
-            { day: 23, emoji: "🕯️", title: "Víspera de Nochebuena", message: "Gracias por hacer de este año uno de los más felices de mi vida.", coupon: "", image: "", mediaType: "none", customized: false },
-            { day: 24, emoji: "🎅", title: "¡Feliz Navidad, Mi Amor!", message: "No hay regalo debajo de ningún árbol que se compare con tenerte en mi vida. ¡Te amo!", coupon: "Vale por una vida entera de aventuras juntos ❤️", image: "", mediaType: "none", customized: false }
+            { day: 1, emoji: "🎄", title: "Día 1: Nuestro comienzo", message: "Hoy empieza diciembre y no hay mejor forma de vivir este mes que a tu lado. Gracias por iluminar mis días.", coupon: "Vale por un abrazo de oso de 2 minutos", image: "", mediaType: "none", music: "", customized: false },
+            { day: 2, emoji: "☕", title: "Contigo todo sabe mejor", message: "Hasta los momentos más simples se vuelven mis favoritos cuando estás tú.", coupon: "Vale por tu bebida favorita invitada por mí", image: "", mediaType: "none", music: "", customized: false },
+            { day: 3, emoji: "✨", title: "Tu sonrisa", message: "Si pudiera pedir un deseo cada vez que sonríes, ya tendría todo lo que necesito en esta vida.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 4, emoji: "🎬", title: "Noche de pelis", message: "No importa qué película pongamos, siempre termino viéndote a ti.", coupon: "Vale por elegir la película + palomitas", image: "", mediaType: "none", music: "", customized: false },
+            { day: 5, emoji: "💌", title: "Lo que admiro de ti", message: "Admiro tu corazón tan noble y la manera en que haces especiales mis días.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 6, emoji: "🎶", title: "Nuestra canción", message: "Cada vez que suena música romántica, mi mente viaja directo hacia ti.", coupon: "Dedicarte una canción hoy", image: "", mediaType: "none", music: "", customized: false },
+            { day: 7, emoji: "🌙", title: "Bajo las mismas estrellas", message: "Pensar en ti antes de dormir siempre me da paz.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 8, emoji: "🍫", title: "Algo dulce para ti", message: "Eres más dulce que cualquier postre navideño, pero hoy mereces un antojo.", coupon: "Vale por tu chocolate favorito", image: "", mediaType: "none", music: "", customized: false },
+            { day: 9, emoji: "📸", title: "Nuestros recuerdos", message: "Amo cada foto, cada risa y cada aventura que hemos construido juntos.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 10, emoji: "🧸", title: "Mi lugar seguro", message: "Cuando te abrazo siento que el mundo se detiene. Eres mi hogar.", coupon: "Vale por un masaje relajante", image: "", mediaType: "none", music: "", customized: false },
+            { day: 11, emoji: "🌟", title: "11:11", message: "Mi deseo ya se cumplió el día que llegaste a mi vida.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 12, emoji: "🍽️", title: "Cita especial", message: "Ya llegamos a la mitad del calendario y quiero consentirte.", coupon: "Vale por una cena romántica juntos", image: "", mediaType: "none", music: "", customized: false },
+            { day: 13, emoji: "❄️", title: "Calor contigo", message: "Estar contigo siempre me mantiene el corazón calientito.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 14, emoji: "🥰", title: "Tus detalles", message: "Amo cada pequeño gesto tuyo que me enamora un poquito más cada día.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 15, emoji: "💆‍♀️", title: "Día de consentirte", message: "Hoy no tienes que preocuparte por nada, solo déjate querer.", coupon: "Vale por un día libre de estrés", image: "", mediaType: "none", music: "", customized: false },
+            { day: 16, emoji: "🌅", title: "Un futuro juntos", message: "Me emociona pensar en todas las Navidades que celebraremos juntos.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 17, emoji: "🍩", title: "Antojo de tarde", message: "Porque te amo y te mereces todo lo bonito de este mundo.", coupon: "Vale por un postre juntos", image: "", mediaType: "none", music: "", customized: false },
+            { day: 18, emoji: "💃", title: "Baile en la sala", message: "Contigo cualquier lugar del mundo se vuelve mágico.", coupon: "Vale por un baile lento juntos", image: "", mediaType: "none", music: "", customized: false },
+            { day: 19, emoji: "🔥", title: "Me encantas", message: "Me vuelves loco de pies a cabeza.", coupon: "Vale por una noche de besos", image: "", mediaType: "none", music: "", customized: false },
+            { day: 20, emoji: "🧭", title: "Aventura espontánea", message: "Contigo iría hasta el fin del mundo.", coupon: "Vale por un paseo sorpresa", image: "", mediaType: "none", music: "", customized: false },
+            { day: 21, emoji: "🥂", title: "Brindo por nosotros", message: "Por todo lo que somos hoy y por todo lo que viene.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 22, emoji: "🎁", title: "Casi llega Navidad", message: "Tú eres mi mejor regalo todo el año.", coupon: "Vale por un deseo hoy", image: "", mediaType: "none", music: "", customized: false },
+            { day: 23, emoji: "🕯️", title: "Víspera de Nochebuena", message: "Gracias por hacer de este año uno de los más felices de mi vida.", coupon: "", image: "", mediaType: "none", music: "", customized: false },
+            { day: 24, emoji: "🎅", title: "¡Feliz Navidad, Mi Amor!", message: "No hay regalo debajo de ningún árbol que se compare con tenerte en mi vida. ¡Te amo!", coupon: "Vale por una vida entera de aventuras juntos ❤️", image: "", mediaType: "none", music: "", customized: false }
         ];
 
         const DEFAULT_DOORS_EN = DEFAULT_DOORS_ES.map((d, i) => {
@@ -770,6 +792,7 @@
                             coupon: item.c || '',
                             image: item.i || '',
                             mediaType: item.y || 'none',
+                            music: item.s || '',
                             customized: true
                         }));
                         appState.view = 'recipient';
@@ -977,6 +1000,7 @@
                 if (!isRecipientLook) {
                     // Vista Creador
                     const hasMedia = door.image && door.image.trim() !== '';
+                    const hasMusic = door.music && door.music.trim() !== '';
                     btn.onclick = () => openEditDoorModal(door.day);
                     btn.className = `group relative aspect-square rounded-2xl p-3.5 flex flex-col items-center justify-between transition-all border ${
                         door.customized ? 'theme-card-active shadow-lg' : 'theme-card hover:border-white/40'
@@ -987,7 +1011,10 @@
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${door.customized ? 'theme-accent-bg' : 'bg-white/10'}">
                                 ${door.customized ? '✓' : `#${door.day}`}
                             </span>
-                            ${hasMedia ? `<span class="text-xs">${door.mediaType === 'video' ? '🎥' : '🖼️'}</span>` : ''}
+                            <div class="flex items-center gap-1">
+                                ${hasMusic ? `<span class="text-xs">🎵</span>` : ''}
+                                ${hasMedia ? `<span class="text-xs">${door.mediaType === 'video' ? '🎥' : '🖼️'}</span>` : ''}
+                            </div>
                         </div>
                         <div class="my-auto flex flex-col items-center">
                             <span class="text-2xl sm:text-3xl mb-1 group-hover:scale-110 transition-transform">${door.emoji}</span>
@@ -1037,6 +1064,7 @@
             document.getElementById('ed-title').value = door.title;
             document.getElementById('ed-message').value = door.message;
             document.getElementById('ed-coupon').value = door.coupon || '';
+            document.getElementById('ed-music').value = door.music || '';
             document.getElementById('ed-file').value = '';
 
             modalMediaData = door.image || '';
@@ -1044,6 +1072,7 @@
             document.getElementById('ed-url').value = (modalMediaData && !modalMediaData.startsWith('data:')) ? modalMediaData : '';
 
             updateModalPreview();
+            updateMusicPreview(door.music || '');
             openModal('modal-edit-door');
         }
 
@@ -1161,26 +1190,49 @@
                 // 3. Plan C infalible: ya quedó guardada la versión optimizada dentro del propio enlace
                 showToast("✅ Foto optimizada y lista dentro del enlace", "📸");
             } else {
-                // Para videos cortos usar Catbox
+                // Para videos cortos usar servidores con CORS habilitado (uguu.se / tmpfiles / litterbox)
+                showToast("Subiendo video a la nube...", "🎥");
                 try {
-                    const fd = new FormData();
-                    fd.append('reqtype', 'fileupload');
-                    fd.append('fileToUpload', fileOrDataUrl, filename);
-                    const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd });
-                    if (res.ok) {
-                        const publicUrl = (await res.text()).trim();
-                        if (publicUrl.startsWith('http')) {
-                            modalMediaData = publicUrl;
+                    const fdUguu = new FormData();
+                    fdUguu.append('files[]', fileOrDataUrl, filename || 'video.mp4');
+                    const resUguu = await fetch('https://uguu.se/upload', { method: 'POST', body: fdUguu });
+                    if (resUguu.ok) {
+                        const dataUguu = await resUguu.json();
+                        if (dataUguu && dataUguu.success && dataUguu.files && dataUguu.files[0] && dataUguu.files[0].url) {
+                            const pubUrl = dataUguu.files[0].url;
+                            modalMediaData = pubUrl;
                             modalMediaType = 'video';
-                            document.getElementById('ed-url').value = publicUrl;
+                            document.getElementById('ed-url').value = pubUrl;
                             updateModalPreview();
-                            showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
                             return;
                         }
                     }
-                } catch (e2) {
-                    console.warn("Error subiendo video:", e2);
-                }
+                } catch (eUguu) {}
+
+                try {
+                    const fdLitter = new FormData();
+                    fdLitter.append('reqtype', 'fileupload');
+                    fdLitter.append('time', '72h');
+                    fdLitter.append('fileToUpload', fileOrDataUrl, filename || 'video.mp4');
+                    const resLitter = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://litterbox.catbox.moe/resources/internals/api.php'), {
+                        method: 'POST',
+                        body: fdLitter
+                    });
+                    if (resLitter.ok) {
+                        const pubUrl2 = (await resLitter.text()).trim();
+                        if (pubUrl2.startsWith('http')) {
+                            modalMediaData = pubUrl2;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = pubUrl2;
+                            updateModalPreview();
+                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
+                            return;
+                        }
+                    }
+                } catch (eLitter) {}
+
+                showToast("No se pudo alojar el video automáticamente. Pega un link directo .mp4 si deseas compartirlo.", "⚠️");
             }
         }
 
@@ -1230,6 +1282,79 @@
             updateModalPreview();
         }
 
+        // Detecta plataforma musical (Spotify, Apple Music, YouTube Music, Deezer) y genera su embed o enlace
+        function parseMusicPlatform(url) {
+            if (!url) return null;
+            const clean = url.trim();
+            if (!clean.startsWith('http')) return null;
+
+            // 1. Spotify (track, album, playlist, episode)
+            const spMatch = clean.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+            if (spMatch) {
+                return {
+                    platform: 'Spotify',
+                    icon: '🟢',
+                    embedUrl: `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}?utm_source=generator&theme=0`,
+                    height: 152,
+                    originalUrl: clean
+                };
+            }
+
+            // 2. Apple Music
+            if (clean.includes('music.apple.com/')) {
+                const embedApple = clean.replace('music.apple.com/', 'embed.music.apple.com/');
+                return {
+                    platform: 'Apple Music',
+                    icon: '🍎',
+                    embedUrl: embedApple,
+                    height: 175,
+                    originalUrl: clean
+                };
+            }
+
+            // 3. Deezer (track, album, playlist)
+            const dzMatch = clean.match(/deezer\.com\/(?:[a-z]+\/)?(track|album|playlist)\/(\d+)/);
+            if (dzMatch) {
+                return {
+                    platform: 'Deezer',
+                    icon: '🎶',
+                    embedUrl: `https://widget.deezer.com/widget/dark/${dzMatch[1]}/${dzMatch[2]}`,
+                    height: 150,
+                    originalUrl: clean
+                };
+            }
+
+            // 4. YouTube Music / YouTube
+            const ytMatch = clean.match(/(?:music\.youtube\.com\/watch\?v=|youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch) {
+                return {
+                    platform: 'YouTube Music',
+                    icon: '🔴',
+                    embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`,
+                    height: 180,
+                    originalUrl: clean
+                };
+            }
+
+            return {
+                platform: 'Música',
+                icon: '🎵',
+                embedUrl: null,
+                originalUrl: clean
+            };
+        }
+
+        function updateMusicPreview(val) {
+            const badge = document.getElementById('ed-music-badge');
+            const parsed = parseMusicPlatform(val);
+            if (parsed) {
+                badge.textContent = `${parsed.icon} ${parsed.platform} detectado y listo para reproducir`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
         async function saveDoorForm(e) {
             e.preventDefault();
             const idx = appState.doors.findIndex(d => d.day === activeDoorNum);
@@ -1240,6 +1365,7 @@
                     title: document.getElementById('ed-title').value.trim(),
                     message: document.getElementById('ed-message').value.trim(),
                     coupon: document.getElementById('ed-coupon').value.trim(),
+                    music: document.getElementById('ed-music').value.trim(),
                     image: modalMediaData,
                     mediaType: modalMediaType,
                     customized: true
@@ -1333,6 +1459,7 @@
                     imgEl.classList.add('hidden');
                     emojiEl.classList.add('hidden');
                     vidEl.src = door.image;
+                    vidEl.load();
                     vidEl.classList.remove('hidden');
                 } else {
                     vidEl.classList.add('hidden');
@@ -1345,6 +1472,29 @@
                 vidEl.classList.add('hidden');
                 emojiEl.textContent = door.emoji || '❤️';
                 emojiEl.classList.remove('hidden');
+            }
+
+            // Reproductor de música dedicada
+            const musicBox = document.getElementById('rev-music-box');
+            const musicEmbed = document.getElementById('rev-music-embed');
+            const musicLink = document.getElementById('rev-music-link');
+            musicEmbed.innerHTML = '';
+
+            const parsedMusic = parseMusicPlatform(door.music);
+            if (parsedMusic) {
+                musicBox.classList.remove('hidden');
+                if (parsedMusic.embedUrl) {
+                    musicEmbed.innerHTML = `<iframe src="${parsedMusic.embedUrl}" width="100%" height="${parsedMusic.height}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" class="rounded-2xl"></iframe>`;
+                }
+                musicLink.href = parsedMusic.originalUrl;
+                document.getElementById('rev-music-icon').textContent = parsedMusic.icon;
+                document.getElementById('rev-music-btn-text').textContent = appState.lang === 'es'
+                    ? `Abrir en ${parsedMusic.platform}`
+                    : `Open in ${parsedMusic.platform}`;
+                musicLink.classList.remove('hidden');
+            } else {
+                musicBox.classList.add('hidden');
+                musicLink.classList.add('hidden');
             }
 
             const couponBox = document.getElementById('rev-coupon-box');
@@ -1381,6 +1531,7 @@
                         t: d.title,
                         m: d.message,
                         c: d.coupon || '',
+                        s: d.music || '',
                         i: (d.image && !isVideoData) ? d.image : '',
                         y: (d.image && !isVideoData) ? (d.mediaType || 'image') : 'none'
                     };
@@ -1522,6 +1673,8 @@
             if (id === 'modal-reveal') {
                 const vid = document.getElementById('rev-vid');
                 if (vid) { vid.pause(); vid.removeAttribute('src'); }
+                const musicEmbed = document.getElementById('rev-music-embed');
+                if (musicEmbed) { musicEmbed.innerHTML = ''; }
             }
             const m = document.getElementById(id);
             m.classList.add('hidden');
