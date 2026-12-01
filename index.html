@@ -1215,10 +1215,34 @@
                 // 3. Plan C infalible: ya quedó guardada la versión optimizada dentro del propio enlace
                 showToast("✅ Foto optimizada y lista dentro del enlace", "📸");
             } else {
-                // Para videos cortos probar alojamientos que sirvan el binario directo para Video.js
-                showToast("Subiendo video a la nube...", "🎥");
+                // Para videos: usar YourImageShare (https://yourimageshare.com/api) que entrega MP4 directo por CDN para Video.js
+                showToast("Subiendo video a YourImageShare...", "🎥");
 
-                // 1. litterbox.catbox.moe (sirve MP4 directo con Range headers para Video.js)
+                // 1. YourImageShare API oficial (subida anónima sin registro -> enlace directo data.src .mp4)
+                try {
+                    const fdYis = new FormData();
+                    fdYis.append('uploads', fileOrDataUrl, filename || 'video.mp4');
+                    const resYis = await fetch('https://yourimageshare.com/api', {
+                        method: 'POST',
+                        body: fdYis
+                    });
+                    if (resYis.ok) {
+                        const jsonYis = await resYis.json();
+                        const directVideoUrl = jsonYis?.data?.src || jsonYis?.data?.path || jsonYis?.data?.direct;
+                        if (directVideoUrl && directVideoUrl.startsWith('http')) {
+                            modalMediaData = directVideoUrl;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = directVideoUrl;
+                            updateModalPreview();
+                            showToast("✅ ¡Video subido a YourImageShare y listo para Video.js!", "🎥");
+                            return;
+                        }
+                    }
+                } catch (eYis) {
+                    console.warn("Error subiendo a YourImageShare:", eYis);
+                }
+
+                // 2. Respaldo: litterbox.catbox.moe
                 try {
                     const fdLitter = new FormData();
                     fdLitter.append('reqtype', 'fileupload');
@@ -1241,7 +1265,7 @@
                     }
                 } catch (eLitter) {}
 
-                // 2. uguu.se (devuelve enlace directo al archivo mp4)
+                // 3. Respaldo: uguu.se
                 try {
                     const fdUguu = new FormData();
                     fdUguu.append('files[]', fileOrDataUrl, filename || 'video.mp4');
@@ -1260,29 +1284,7 @@
                     }
                 } catch (eUguu) {}
 
-                // 3. tmpfiles.org como último recurso
-                try {
-                    const fdTmp = new FormData();
-                    fdTmp.append('file', fileOrDataUrl, filename || 'video.mp4');
-                    const resTmp = await fetch('https://tmpfiles.org/api/v1/upload', {
-                        method: 'POST',
-                        body: fdTmp
-                    });
-                    if (resTmp.ok) {
-                        const jsonTmp = await resTmp.json();
-                        if (jsonTmp && jsonTmp.status === 'success' && jsonTmp.data && jsonTmp.data.url) {
-                            const directVidUrl = jsonTmp.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-                            modalMediaData = directVidUrl;
-                            modalMediaType = 'video';
-                            document.getElementById('ed-url').value = directVidUrl;
-                            updateModalPreview();
-                            showToast("✅ ¡Video subido y listo para Video.js!", "🎥");
-                            return;
-                        }
-                    }
-                } catch (eTmp) {}
-
-                showToast("No se pudo alojar el video automáticamente. Pega un link directo .mp4 si deseas compartirlo.", "⚠️");
+                showToast("No se pudo alojar el video automáticamente. Pega un link directo .mp4 de YourImageShare.", "⚠️");
             }
         }
 
@@ -1290,7 +1292,7 @@
             const trimmed = val.trim();
             if (trimmed.startsWith('http')) {
                 modalMediaData = trimmed;
-                modalMediaType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(trimmed) || trimmed.includes('tmpfiles.org/dl/') || trimmed.includes('file.io/') || trimmed.includes('catbox.moe/') ? 'video' : 'image';
+                modalMediaType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(trimmed) || trimmed.includes('yourimageshare.com/ib/') || trimmed.includes('tmpfiles.org/dl/') || trimmed.includes('file.io/') || trimmed.includes('catbox.moe/') ? 'video' : 'image';
             } else if (!trimmed && !modalMediaData.startsWith('data:')) {
                 modalMediaData = '';
                 modalMediaType = 'none';
@@ -1506,7 +1508,7 @@
             }
 
             if (door.image && door.image.trim() !== '') {
-                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(door.image) || door.image.includes('tmpfiles.org/dl/') || door.image.includes('file.io/') || door.image.includes('catbox.moe/') || door.image.includes('uguu.se/');
+                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(door.image) || door.image.includes('yourimageshare.com/ib/') || door.image.includes('tmpfiles.org/dl/') || door.image.includes('file.io/') || door.image.includes('catbox.moe/') || door.image.includes('uguu.se/');
                 if (isVideo) {
                     imgEl.classList.add('hidden');
                     emojiEl.classList.add('hidden');
