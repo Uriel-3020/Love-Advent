@@ -1187,12 +1187,22 @@
                     }
                 }
             } catch (ePomf) {
-                console.warn("pomf.lain.la error:", ePomf);
+                console.warn("pomf.lain.la upload error:", ePomf);
             }
 
-            // 2. Respaldo para imágenes: ImgBB / versión compacta incrustada
-            if (type === 'image') {
-                const base64Clean = fileOrDataUrl.split(',')[1];
+            if (type === 'video') {
+                showToast("Sube el video en Pomf.lain.la ↗ y pega aquí el enlace pomf2.lain.la", "🚀");
+                return;
+            }
+
+            showToast("Subiendo foto...", "☁️");
+
+            // Respaldo para imágenes: ImgBB (sin alterar enlaces pegados manualmente)
+            const base64Clean = (typeof fileOrDataUrl === 'string' && fileOrDataUrl.includes(','))
+                ? fileOrDataUrl.split(',')[1]
+                : '';
+
+            if (base64Clean) {
                 try {
                     const fdImgbb = new FormData();
                     fdImgbb.append('image', base64Clean);
@@ -1211,41 +1221,23 @@
                             return;
                         }
                     }
-                } catch (e1) {}
-
-                showToast("✅ Foto optimizada y lista dentro del enlace", "📸");
-            } else {
-                // 3. Respaldo para videos: tmpfiles.org
-                try {
-                    const fdTmp = new FormData();
-                    fdTmp.append('file', uploadBlob, finalName);
-                    const resTmp = await fetch('https://tmpfiles.org/api/v1/upload', {
-                        method: 'POST',
-                        body: fdTmp
-                    });
-                    if (resTmp.ok) {
-                        const jsonTmp = await resTmp.json();
-                        if (jsonTmp?.data?.url) {
-                            const directUrl = jsonTmp.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-                            modalMediaData = directUrl;
-                            modalMediaType = 'video';
-                            document.getElementById('ed-url').value = directUrl;
-                            updateModalPreview();
-                            showToast("✅ ¡Video subido y listo para Video.js!", "🎥");
-                            return;
-                        }
-                    }
-                } catch (eTmp) {}
-
-                showToast("Abre Pomf.lain.la ↗, sube tu video y pega aquí el link", "🚀");
+                } catch (e1) {
+                    console.warn("ImgBB upload error:", e1);
+                }
             }
+
+            // Si no se subió a ImgBB, mantener versión compacta incrustada sin crear URLs externas falsas
+            showToast("✅ Foto lista dentro del enlace", "📸");
+            void uploadBlob;
+            void finalName;
         }
 
         function handleUrlInput(val) {
             const trimmed = val.trim();
             if (trimmed.startsWith('http')) {
+                // Conservar exactamente la URL pegada por el usuario (ej. https://pomf2.lain.la/f/...)
                 modalMediaData = trimmed;
-                modalMediaType = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(trimmed) || trimmed.includes('tmpfiles.org/dl/') || trimmed.includes('file.io/') ? 'video' : 'image';
+                modalMediaType = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(trimmed) || trimmed.includes('pomf2.lain.la/f/') ? 'video' : 'image';
             } else if (!trimmed && !modalMediaData.startsWith('data:')) {
                 modalMediaData = '';
                 modalMediaType = 'none';
