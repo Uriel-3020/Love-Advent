@@ -1190,8 +1190,53 @@
                 // 3. Plan C infalible: ya quedó guardada la versión optimizada dentro del propio enlace
                 showToast("✅ Foto optimizada y lista dentro del enlace", "📸");
             } else {
-                // Para videos cortos usar servidores con CORS habilitado (uguu.se / tmpfiles / litterbox)
+                // Para videos cortos probar múltiples alojamientos gratuitos con CORS nativo
                 showToast("Subiendo video a la nube...", "🎥");
+
+                // 1. tmpfiles.org (CORS nativo *, devuelve link directo reemplazando dominio por /dl/)
+                try {
+                    const fdTmp = new FormData();
+                    fdTmp.append('file', fileOrDataUrl, filename || 'video.mp4');
+                    const resTmp = await fetch('https://tmpfiles.org/api/v1/upload', {
+                        method: 'POST',
+                        body: fdTmp
+                    });
+                    if (resTmp.ok) {
+                        const jsonTmp = await resTmp.json();
+                        if (jsonTmp && jsonTmp.status === 'success' && jsonTmp.data && jsonTmp.data.url) {
+                            const directVidUrl = jsonTmp.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+                            modalMediaData = directVidUrl;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = directVidUrl;
+                            updateModalPreview();
+                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
+                            return;
+                        }
+                    }
+                } catch (eTmp) {}
+
+                // 2. file.io (CORS nativo *)
+                try {
+                    const fdFileIo = new FormData();
+                    fdFileIo.append('file', fileOrDataUrl, filename || 'video.mp4');
+                    const resFileIo = await fetch('https://file.io/?expires=14d', {
+                        method: 'POST',
+                        body: fdFileIo
+                    });
+                    if (resFileIo.ok) {
+                        const jsonFileIo = await resFileIo.json();
+                        if (jsonFileIo && jsonFileIo.success && jsonFileIo.link) {
+                            modalMediaData = jsonFileIo.link;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = jsonFileIo.link;
+                            updateModalPreview();
+                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
+                            return;
+                        }
+                    }
+                } catch (eFileIo) {}
+
+                // 3. uguu.se
                 try {
                     const fdUguu = new FormData();
                     fdUguu.append('files[]', fileOrDataUrl, filename || 'video.mp4');
@@ -1210,12 +1255,13 @@
                     }
                 } catch (eUguu) {}
 
+                // 4. litterbox.catbox.moe
                 try {
                     const fdLitter = new FormData();
                     fdLitter.append('reqtype', 'fileupload');
                     fdLitter.append('time', '72h');
                     fdLitter.append('fileToUpload', fileOrDataUrl, filename || 'video.mp4');
-                    const resLitter = await fetch('https://corsproxy.io/?' + encodeURIComponent('https://litterbox.catbox.moe/resources/internals/api.php'), {
+                    const resLitter = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
                         method: 'POST',
                         body: fdLitter
                     });
@@ -1240,7 +1286,7 @@
             const trimmed = val.trim();
             if (trimmed.startsWith('http')) {
                 modalMediaData = trimmed;
-                modalMediaType = /\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed) ? 'video' : 'image';
+                modalMediaType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(trimmed) || trimmed.includes('tmpfiles.org/dl/') || trimmed.includes('file.io/') || trimmed.includes('catbox.moe/') ? 'video' : 'image';
             } else if (!trimmed && !modalMediaData.startsWith('data:')) {
                 modalMediaData = '';
                 modalMediaType = 'none';
@@ -1454,7 +1500,7 @@
             vidEl.pause();
 
             if (door.image && door.image.trim() !== '') {
-                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg)(\?.*)?$/i.test(door.image);
+                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(door.image) || door.image.includes('tmpfiles.org/dl/') || door.image.includes('file.io/') || door.image.includes('catbox.moe/');
                 if (isVideo) {
                     imgEl.classList.add('hidden');
                     emojiEl.classList.add('hidden');
