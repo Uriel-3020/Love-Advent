@@ -1284,6 +1284,81 @@
         }
 
         // =====================================================================
+        // 6. APERTURA DE PUERTAS EN VISTA REGALO / PAREJA
+        // =====================================================================
+        function handleRecipientDoorClick(door) {
+            const curDay = getEffectiveDecDay();
+
+            if (door.day > curDay) {
+                const btn = document.getElementById(`door-btn-${door.day}`);
+                if (btn) {
+                    btn.classList.remove('animate-shake');
+                    void btn.offsetWidth;
+                    btn.classList.add('animate-shake');
+                }
+                const msg = I18N[appState.lang].lockedToast.replace('{day}', door.day);
+                showToast(msg, '🔒');
+                return;
+            }
+
+            // Registrar puerta abierta por primera vez y lanzar confeti
+            if (!openedRecipientDoors.includes(door.day)) {
+                openedRecipientDoors.push(door.day);
+                localStorage.setItem(currentCalendarStorageKey, JSON.stringify(openedRecipientDoors));
+                renderDoorsGrid();
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 75,
+                        spread: 65,
+                        origin: { y: 0.6 },
+                        colors: ['#e8c15a', '#f5d98e', '#7d1929', '#fdfbf7']
+                    });
+                }
+            }
+
+            // Rellenar modal de sorpresa
+            document.getElementById('rev-day-badge').textContent = appState.lang === 'es' ? `Día ${door.day}` : `Day ${door.day}`;
+            document.getElementById('rev-title').textContent = door.title;
+            document.getElementById('rev-message').textContent = door.message;
+
+            const imgEl = document.getElementById('rev-img');
+            const vidEl = document.getElementById('rev-vid');
+            const emojiEl = document.getElementById('rev-emoji');
+
+            vidEl.pause();
+
+            if (door.image && door.image.trim() !== '') {
+                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg)(\?.*)?$/i.test(door.image);
+                if (isVideo) {
+                    imgEl.classList.add('hidden');
+                    emojiEl.classList.add('hidden');
+                    vidEl.src = door.image;
+                    vidEl.classList.remove('hidden');
+                } else {
+                    vidEl.classList.add('hidden');
+                    emojiEl.classList.add('hidden');
+                    imgEl.src = door.image;
+                    imgEl.classList.remove('hidden');
+                }
+            } else {
+                imgEl.classList.add('hidden');
+                vidEl.classList.add('hidden');
+                emojiEl.textContent = door.emoji || '❤️';
+                emojiEl.classList.remove('hidden');
+            }
+
+            const couponBox = document.getElementById('rev-coupon-box');
+            if (door.coupon && door.coupon.trim() !== '') {
+                document.getElementById('rev-coupon-text').textContent = door.coupon;
+                couponBox.classList.remove('hidden');
+            } else {
+                couponBox.classList.add('hidden');
+            }
+
+            openModal('modal-reveal');
+        }
+
+        // =====================================================================
         // 7. COMPARTIR ENLACE COMPRIMIDO
         // =====================================================================
         function openShareModal() {
