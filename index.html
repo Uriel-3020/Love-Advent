@@ -385,13 +385,13 @@
                     </label>
 
                     <div class="flex items-center justify-between gap-2 pt-1">
-                        <span class="text-[11px] opacity-70">O sube directo en Pomf.lain.la:</span>
+                        <span class="text-[11px] opacity-70">Sube en Pomf.lain.la:</span>
                         <a href="https://pomf.lain.la/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#24070c] text-[#f5d98e] text-[11px] font-bold hover:opacity-90 transition shrink-0">
                             🚀 Abrir Pomf.lain.la ↗
                         </a>
                     </div>
 
-                    <input type="url" id="ed-url" oninput="handleUrlInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://pomf2.lain.la/f/... (Pega aquí el enlace de imagen o video)">
+                    <input type="url" id="ed-url" oninput="handleUrlInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://pomf2.lain.la/f/... (Enlace directo de imagen o video)">
 
                     <div id="ed-preview-box" class="hidden rounded-xl overflow-hidden bg-black/90 flex justify-center">
                         <img id="ed-prev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Preview" class="hidden max-h-40 object-contain">
@@ -1152,9 +1152,9 @@
 
         // Sube fotos y videos directamente a pomf.lain.la (CORS nativo + enlace directo crudo) con respaldos
         async function uploadMediaToPublicHost(fileOrDataUrl, filename, type) {
-            showToast(type === 'video' ? "Subiendo video a pomf.lain.la..." : "Subiendo foto a pomf.lain.la...", "🚀");
+            showToast(type === 'video' ? "Subiendo video a pomf.lain.la/upload.php..." : "Subiendo foto a pomf.lain.la/upload.php...", "🚀");
 
-            // Preparar File/Blob real con nombre explícito para que upload.php reconozca $_FILES['files']
+            // Preparar File/Blob real con nombre explícito para que pomf.lain.la/upload.php reconozca files[]
             let finalName = filename || (type === 'video' ? 'video.mp4' : 'photo.jpg');
             let uploadFileObj = fileOrDataUrl;
 
@@ -1170,7 +1170,7 @@
                 uploadFileObj = new File([fileOrDataUrl], finalName, { type: fileOrDataUrl.type || 'application/octet-stream' });
             }
 
-            // 1. Principal: pomf.lain.la/upload.php enviando files[] exactamente como pomf.min.js
+            // 1. Endpoint oficial de pomf.lain.la/upload.php enviando files[]
             try {
                 if (!uploadFileObj || (uploadFileObj.size !== undefined && uploadFileObj.size === 0)) {
                     throw new Error("No input file(s)");
@@ -1192,15 +1192,15 @@
                         modalMediaType = type;
                         document.getElementById('ed-url').value = directUrl;
                         updateModalPreview();
-                        showToast(type === 'video' ? "✅ ¡Video subido a pomf2.lain.la!" : "✅ ¡Foto subida a pomf2.lain.la!", "🎉");
+                        showToast(type === 'video' ? "✅ ¡Video subido a pomf.lain.la!" : "✅ ¡Foto subida a pomf.lain.la!", "🎉");
                         return;
                     }
                     if (dataPomf && dataPomf.description) {
-                        console.warn("pomf upload.php response:", dataPomf);
+                        console.warn("pomf.lain.la/upload.php response:", dataPomf);
                     }
                 }
             } catch (ePomf) {
-                console.warn("pomf.lain.la upload error:", ePomf);
+                console.warn("pomf.lain.la/upload.php error:", ePomf);
             }
 
             if (type === 'video') {
