@@ -1154,26 +1154,36 @@
         async function uploadMediaToPublicHost(fileOrDataUrl, filename, type) {
             showToast(type === 'video' ? "Subiendo video a pomf.lain.la..." : "Subiendo foto a pomf.lain.la...", "🚀");
 
-            // Preparar Blob real (tanto para imagen como para video)
-            let uploadBlob = fileOrDataUrl;
+            // Preparar File/Blob real con nombre explícito para que upload.php reconozca $_FILES['files']
             let finalName = filename || (type === 'video' ? 'video.mp4' : 'photo.jpg');
+            let uploadFileObj = fileOrDataUrl;
 
             if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.startsWith('data:')) {
-                const base64Clean = fileOrDataUrl.split(',')[1];
+                const mimeMatch = fileOrDataUrl.match(/^data:([^;]+);base64,(.+)$/);
+                const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+                const base64Clean = mimeMatch ? mimeMatch[2] : fileOrDataUrl.split(',')[1];
                 const byteChars = atob(base64Clean);
                 const byteNumbers = new Array(byteChars.length);
                 for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
-                uploadBlob = new Blob([new Uint8Array(byteNumbers)], { type: 'image/jpeg' });
+                uploadFileObj = new File([new Uint8Array(byteNumbers)], finalName, { type: mimeType });
+            } else if (fileOrDataUrl instanceof Blob && !(fileOrDataUrl instanceof File)) {
+                uploadFileObj = new File([fileOrDataUrl], finalName, { type: fileOrDataUrl.type || 'application/octet-stream' });
             }
 
-            // 1. Principal: pomf.lain.la (CORS abierto + enlace directo CDN pomf2.lain.la)
+            // 1. Principal: pomf.lain.la/upload.php enviando files[] exactamente como pomf.min.js
             try {
+                if (!uploadFileObj || (uploadFileObj.size !== undefined && uploadFileObj.size === 0)) {
+                    throw new Error("No input file(s)");
+                }
+
                 const fdPomf = new FormData();
-                fdPomf.append('files[]', uploadBlob, finalName);
+                fdPomf.append('files[]', uploadFileObj, finalName);
+
                 const resPomf = await fetch('https://pomf.lain.la/upload.php', {
                     method: 'POST',
                     body: fdPomf
                 });
+
                 if (resPomf.ok) {
                     const dataPomf = await resPomf.json();
                     if (dataPomf && dataPomf.success && Array.isArray(dataPomf.files) && dataPomf.files[0]?.url) {
@@ -1185,22 +1195,33 @@
                         showToast(type === 'video' ? "✅ ¡Video subido a pomf2.lain.la!" : "✅ ¡Foto subida a pomf2.lain.la!", "🎉");
                         return;
                     }
+                    if (dataPomf && dataPomf.description) {
+                        console.warn("pomf upload.php response:", dataPomf);
+                    }
                 }
             } catch (ePomf) {
                 console.warn("pomf.lain.la upload error:", ePomf);
             }
 
             if (type === 'video') {
-                showToast("Sube el video en Pomf.lain.la ↗ y pega aquí el enlace pomf2.lain.la", "🚀");
+                showToast("Si no subió automático, ábrelo en Pomf.lain.la ↗ y pega aquí el enlace", "🚀");
                 return;
             }
 
             showToast("Subiendo foto...", "☁️");
 
             // Respaldo para imágenes: ImgBB (sin alterar enlaces pegados manualmente)
-            const base64Clean = (typeof fileOrDataUrl === 'string' && fileOrDataUrl.includes(','))
-                ? fileOrDataUrl.split(',')[1]
-                : '';
+            let base64Clean = '';
+            if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.includes(',')) {
+                base64Clean = fileOrDataUrl.split(',')[1];
+            } else if (uploadFileObj instanceof Blob) {
+                base64Clean = await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+                    r.onerror = () => resolve('');
+                    r.readAsDataURL(uploadFileObj);
+                });
+            }
 
             if (base64Clean) {
                 try {
@@ -1228,8 +1249,6 @@
 
             // Si no se subió a ImgBB, mantener versión compacta incrustada sin crear URLs externas falsas
             showToast("✅ Foto lista dentro del enlace", "📸");
-            void uploadBlob;
-            void finalName;
         }
 
         function handleUrlInput(val) {
