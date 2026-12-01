@@ -483,12 +483,24 @@
                     </p>
                     <div class="flex gap-2 mb-2.5">
                         <input type="text" id="share-url-box" readonly class="w-full px-3 py-2 rounded-xl bg-black/5 border border-black/15 text-xs select-all">
-                        <button type="button" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-[#e8c15a] text-[#24070c] font-extrabold text-xs shrink-0" data-i18n="copyBtn">
+                        <button type="button" id="btn-copy-share-url" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-[#e8c15a] text-[#24070c] font-extrabold text-xs shrink-0" data-i18n="copyBtn">
                             Copiar
                         </button>
                     </div>
-                    <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        <span>🔗</span> <span data-i18n="copyBtn">Copiar Enlace Listo</span>
+                    <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2.5 rounded-xl bg-[#24070c] text-[#f5d98e] hover:opacity-95 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <span>✂️</span> <span data-i18n="shortenBtn">Acortar y Copiar Enlace</span>
+                    </button>
+                    <p id="share-status-hint" class="text-[11px] opacity-70 mt-2 leading-relaxed"></p>
+                </div>
+
+                <!-- Opción 2: Descargar archivo independiente con el regalo listo -->
+                <div class="bg-white p-4 rounded-2xl border border-black/15 shadow-sm">
+                    <h4 class="font-bold text-sm mb-1" data-i18n="shareOpt2Title">📄 Opción 2: Descargar Archivo Regalo (.html)</h4>
+                    <p class="text-xs opacity-75 mb-3 leading-relaxed" data-i18n="shareOpt2Desc">
+                        Ideal si estás probando en local o quieres enviar el archivo directo con tu calendario ya integrado.
+                    </p>
+                    <button type="button" onclick="downloadStandaloneGift()" class="w-full py-2.5 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <span>⬇️</span> <span data-i18n="downloadGiftBtn">Descargar LoveAdvent_Gift.html</span>
                     </button>
                 </div>
 
@@ -554,7 +566,14 @@
                 shareModalTitle: "🎁 Envía tu Calendario Gratis",
                 shareOpt1Title: "🔗 Opción 1: Enlace Único (WhatsApp / Instagram)",
                 shareOpt1Desc: "Todos tus textos, fotos, temas y enlaces van dentro de esta URL. Al abrirla, verá únicamente su regalo.",
-                uploadingMediaMsg: "Subiendo foto a freeimage.host...",
+                shareOpt2Title: "📄 Opción 2: Descargar Archivo Regalo (.html)",
+                shareOpt2Desc: "Ideal si estás probando en local o quieres enviar el archivo directo con tu calendario ya integrado.",
+                downloadGiftBtn: "Descargar LoveAdvent_Gift.html",
+                copyBtn: "Copiar",
+                shortenBtn: "Acortar y Copiar Enlace",
+                shorteningMsg: "Generando enlace corto...",
+                shortenedToast: "¡Enlace corto listo y copiado!",
+                uploadingMediaMsg: "Subiendo foto...",
                 uploadedMediaToast: "✅ ¡Foto subida! Enlace listo para compartir",
                 heavyMediaTitle: "📸 Nota sobre fotos:",
                 heavyMediaDesc: "Si alguna foto no terminó de subirse, abre esa puerta y espera el aviso verde '✅ Foto subida' antes de compartir.",
@@ -605,13 +624,16 @@
                 labelSubtitle: "Dedication",
                 closeGiftBtn: "Keep in my heart ❤️",
                 shareModalTitle: "🎁 Send Your Calendar for Free",
-                shareOpt1Title: "🔗 Your Unique Link (WhatsApp / Instagram)",
+                shareOpt1Title: "🔗 Option 1: Unique Link (WhatsApp / Instagram)",
                 shareOpt1Desc: "All your texts, photos, theme, and links are included in this URL. They will only see their gift.",
+                shareOpt2Title: "📄 Option 2: Download Gift File (.html)",
+                shareOpt2Desc: "Great if testing locally or sending a standalone HTML file with your gift ready.",
+                downloadGiftBtn: "Download LoveAdvent_Gift.html",
                 copyBtn: "Copy",
-                shortenBtn: "Shorten Link (Free Short URL)",
-                shorteningMsg: "Shortening link...",
+                shortenBtn: "Shorten & Copy Link",
+                shorteningMsg: "Generating short link...",
                 shortenedToast: "Short link ready and copied!",
-                uploadingMediaMsg: "Uploading photo to freeimage.host...",
+                uploadingMediaMsg: "Uploading photo...",
                 uploadedMediaToast: "✅ Photo uploaded! Link ready to share",
                 heavyMediaTitle: "📸 Photo note:",
                 heavyMediaDesc: "If a photo didn't finish uploading, open that door and wait for the green '✅ Photo uploaded' message before sharing.",
@@ -1428,10 +1450,7 @@
         // =====================================================================
         // 7. COMPARTIR ENLACE COMPRIMIDO
         // =====================================================================
-        function openShareModal() {
-            const notice = document.getElementById('local-media-notice');
-            if (notice) notice.classList.add('hidden');
-
+        function buildShareableUrl() {
             const compactPayload = {
                 t: appState.theme || 'wine',
                 c: appState.cover || {},
@@ -1458,31 +1477,87 @@
                 encoded = encodeURIComponent(btoa(bin));
             }
 
-            const baseUrl = (window.location.origin && window.location.origin !== 'null')
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            const baseUrl = (isHttp && window.location.origin && window.location.origin !== 'null')
                 ? (window.location.origin + window.location.pathname)
-                : window.location.href.split('#')[0].split('?')[0];
-            const shareUrl = `${baseUrl}#c=${encoded}`;
+                : '';
 
+            return {
+                url: baseUrl ? `${baseUrl}#c=${encoded}` : `#c=${encoded}`,
+                isHttp
+            };
+        }
+
+        function copyTextFallback(text) {
+            if (!text) return false;
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.setAttribute('readonly', '');
+                tempInput.style.position = 'fixed';
+                tempInput.style.top = '-9999px';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, tempInput.value.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function openShareModal() {
+            const notice = document.getElementById('local-media-notice');
+            if (notice) notice.classList.add('hidden');
+
+            const { url: shareUrl, isHttp } = buildShareableUrl();
             const urlBox = document.getElementById('share-url-box');
+            const hintEl = document.getElementById('share-status-hint');
+
             if (urlBox) {
                 urlBox.value = shareUrl;
             }
+
+            if (hintEl) {
+                if (!isHttp) {
+                    hintEl.textContent = appState.lang === 'es'
+                        ? "Estás en vista previa local: usa 'Descargar LoveAdvent_Gift.html' o abre la app desde una URL web (http/https) para generar un link completo."
+                        : "You are in local preview: use 'Download LoveAdvent_Gift.html' or open from an http/https URL to get a full web link.";
+                } else {
+                    hintEl.textContent = appState.lang === 'es'
+                        ? "Al abrir este enlace, la otra persona verá directamente su calendario sin botones de edición."
+                        : "Opening this link takes your recipient straight to their gift view without editor controls.";
+                }
+            }
+
             openModal('modal-share');
         }
 
-        // Acorta el enlace generado usando spoo.me (CORS habilitado) y fallbacks gratuitos
+        // Acorta el enlace generado cuando está publicado en HTTP/HTTPS y copia el resultado
         async function shortenShareUrl() {
             const input = document.getElementById('share-url-box');
-            const longUrl = input.value.trim();
-            if (!longUrl || !longUrl.startsWith('http')) {
-                showToast("Publica primero en GitHub Pages para acortar el link", "⚠️");
+            let longUrl = input ? input.value.trim() : '';
+            if (!longUrl) {
+                longUrl = buildShareableUrl().url;
+                if (input) input.value = longUrl;
+            }
+
+            if (!longUrl.startsWith('http://') && !longUrl.startsWith('https://')) {
+                copyShareUrl();
+                showToast(
+                    appState.lang === 'es'
+                        ? "Hash copiado. Publica en una URL web para acortar enlaces."
+                        : "Hash copied. Host on an http/https URL to shorten links.",
+                    "⚠️"
+                );
                 return;
             }
+
             const btn = document.getElementById('btn-shorten-url');
-            btn.disabled = true;
+            if (btn) btn.disabled = true;
             showToast(I18N[appState.lang].shorteningMsg, "✂️");
 
-            // 1. Intentar con spoo.me (soporta CORS directo desde GitHub Pages y URLs con #hash)
             try {
                 const bodyParams = new URLSearchParams();
                 bodyParams.append('url', longUrl);
@@ -1497,10 +1572,10 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.short_url) {
-                        input.value = data.short_url;
-                        copyShareUrl();
+                        if (input) input.value = data.short_url;
+                        copyTextFallback(data.short_url);
                         showToast(I18N[appState.lang].shortenedToast, "🎉");
-                        btn.disabled = false;
+                        if (btn) btn.disabled = false;
                         return;
                     }
                 }
@@ -1508,16 +1583,15 @@
                 console.warn("spoo.me error:", e);
             }
 
-            // 2. Fallback con clck.ru (acortador ruso súper estable y sin límites)
             try {
                 const res2 = await fetch(`https://clck.ru/--?url=${encodeURIComponent(longUrl)}`);
                 if (res2.ok) {
                     const shortUrl2 = (await res2.text()).trim();
                     if (shortUrl2.startsWith('http')) {
-                        input.value = shortUrl2;
-                        copyShareUrl();
+                        if (input) input.value = shortUrl2;
+                        copyTextFallback(shortUrl2);
                         showToast(I18N[appState.lang].shortenedToast, "🎉");
-                        btn.disabled = false;
+                        if (btn) btn.disabled = false;
                         return;
                     }
                 }
@@ -1525,50 +1599,45 @@
                 console.warn("clck.ru error:", e2);
             }
 
-            // 3. Fallback con TinyURL vía proxy CORS
-            try {
-                const res3 = await fetch('https://corsproxy.io/?' + encodeURIComponent(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`));
-                if (res3.ok) {
-                    const shortUrl3 = (await res3.text()).trim();
-                    if (shortUrl3.startsWith('http')) {
-                        input.value = shortUrl3;
-                        copyShareUrl();
-                        showToast(I18N[appState.lang].shortenedToast, "🎉");
-                        btn.disabled = false;
-                        return;
-                    }
-                }
-            } catch (e3) {}
-
-            btn.disabled = false;
-            showToast("No se pudo acortar ahora, pero el enlace completo ya se copió", "🔗");
+            if (btn) btn.disabled = false;
             copyShareUrl();
         }
 
         function copyShareUrl() {
             const input = document.getElementById('share-url-box');
-            input.select();
-            input.setSelectionRange(0, 99999);
-            document.execCommand('copy');
+            const textToCopy = input && input.value ? input.value : buildShareableUrl().url;
+            if (input && !input.value) input.value = textToCopy;
+
+            copyTextFallback(textToCopy);
             showToast(I18N[appState.lang].copiedToast, '🔗');
         }
 
         function downloadStandaloneGift() {
             const compactPayload = {
-                t: appState.theme,
-                c: appState.cover,
-                doors: appState.doors.map(d => ({
-                    e: d.emoji,
-                    t: d.title,
-                    m: d.message,
+                t: appState.theme || 'wine',
+                c: appState.cover || {},
+                doors: (appState.doors || []).map(d => ({
+                    e: d.emoji || '❤️',
+                    t: d.title || '',
+                    m: d.message || '',
                     c: d.coupon || '',
+                    s: d.music || '',
                     i: d.image || '',
-                    y: d.mediaType || 'none'
+                    y: d.image ? 'image' : 'none'
                 }))
             };
-            const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
 
-            // Clonar el documento actual e inyectar el hash automáticamente al abrir
+            const jsonStr = JSON.stringify(compactPayload);
+            let compressed = '';
+            if (typeof LZString !== 'undefined' && typeof LZString.compressToEncodedURIComponent === 'function') {
+                compressed = LZString.compressToEncodedURIComponent(jsonStr);
+            } else {
+                const bytes = new TextEncoder().encode(jsonStr);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                compressed = encodeURIComponent(btoa(bin));
+            }
+
             let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
             const autoBootScript = `<script>if(!window.location.hash.startsWith('#c=')){window.location.hash='#c=${compressed}';}<\/script>`;
             html = html.replace('<head>', '<head>\n' + autoBootScript);
@@ -1582,6 +1651,7 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+            showToast(appState.lang === 'es' ? "¡Archivo regalo descargado!" : "Gift file downloaded!", "🎁");
         }
 
         // =====================================================================
