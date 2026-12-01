@@ -299,7 +299,7 @@
     <!-- PIE DE PÁGINA GLOBAL                                                  -->
     <!-- ===================================================================== -->
     <footer class="relative z-10 text-center py-8 px-4 text-xs opacity-60 border-t border-white/10 mt-10">
-        <p>LoveAdvent • <span data-i18n="footerText">Hecho por Héctor Uriel Vázquez Peña</span></p>
+        <p>LoveAdvent • <span data-i18n="footerText">Hecho para celebrar el amor en todo el mundo</span> ❤️</p>
     </footer>
 
     <!-- ===================================================================== -->
@@ -361,7 +361,7 @@
                     <input type="url" id="ed-url" oninput="handleUrlInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-black/15 bg-white text-xs" placeholder="https://... (URL de imagen o video)">
 
                     <div id="ed-preview-box" class="hidden rounded-xl overflow-hidden bg-black/90 flex justify-center">
-                        <img id="ed-prev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview" class="hidden max-h-40 object-contain">
+                        <img id="ed-prev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Preview" class="hidden max-h-40 object-contain">
                         <video id="ed-prev-vid" controls playsinline class="hidden max-h-40 object-contain"></video>
                     </div>
                 </div>
@@ -419,7 +419,7 @@
             <div class="p-6 sm:p-8 text-center max-h-[82vh] overflow-y-auto">
                 <div class="mb-5 flex justify-center">
                     <div id="rev-emoji" class="w-20 h-20 rounded-2xl bg-black/5 flex items-center justify-center text-5xl">❤️</div>
-                    <img id="rev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Memory" class="hidden w-full max-h-72 object-contain rounded-2xl shadow-md">
+                    <img id="rev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Memory" class="hidden w-full max-h-72 object-contain rounded-2xl shadow-md">
                     <video id="rev-vid" controls playsinline class="hidden w-full max-h-72 rounded-2xl shadow-md bg-black"></video>
                 </div>
                 <h3 id="rev-title" class="font-serif text-2xl sm:text-3xl font-bold mb-3"></h3>
@@ -460,13 +460,6 @@
                     <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
                         <span>✂️</span> <span data-i18n="shortenBtn">Acortar Enlace (Link Corto Gratis)</span>
                     </button>
-                </div>
-
-                <!-- Aviso si subió archivos locales que aún no tienen enlace nube -->
-                <div id="local-media-notice" class="hidden bg-amber-50 border border-amber-300 p-3.5 rounded-2xl text-xs text-amber-900 leading-relaxed">
-                    <strong data-i18n="heavyMediaTitle">📸 Archivo local detectado:</strong>
-                    <span data-i18n="heavyMediaDesc">Si alguna foto o video no pudo subirse a la nube pública por bloqueo de red, descarga el archivo interactivo abajo para enviarlo completo.</span>
-                </div>
                 </div>
 
                 <!-- Aviso si subió archivos locales pesados desde su PC -->
@@ -1073,8 +1066,7 @@
                         updateModalPreview();
 
                         // Subir a alojamiento público gratuito para que viaje dentro del link compartido
-                        const blob = await (await fetch(compressedDataUrl)).blob();
-                        await uploadMediaToPublicHost(blob, 'photo.jpg', 'image');
+                        await uploadMediaToPublicHost(compressedDataUrl, 'photo.jpg', 'image');
                     };
                     img.src = ev.target.result;
                 };
@@ -1092,109 +1084,56 @@
             }
         }
 
-        // Sube la foto o video a un servidor gratuito anónimo (Catbox / Litterbox) para obtener una URL pública compartible
-        async function uploadMediaToPublicHost(fileOrBlob, filename, type) {
+        // Sube fotos a freeimage.host (API pública con CORS) y videos a catbox.moe
+        async function uploadMediaToPublicHost(fileOrDataUrl, filename, type) {
             showToast(I18N[appState.lang].uploadingMediaMsg, "☁️");
-            try {
-                const formData = new FormData();
-                formData.append('reqtype', 'fileupload');
-                formData.append('fileToUpload', fileOrBlob, filename);
 
-                const res = await fetch('https://catbox.moe/user/api.php', {
-                    method: 'POST',
-                    body: formData
-                });
-                if (res.ok) {
-                    const publicUrl = (await res.text()).trim();
-                    if (publicUrl.startsWith('http')) {
-                        modalMediaData = publicUrl;
-                        modalMediaType = type;
-                        document.getElementById('ed-url').value = publicUrl;
+            if (type === 'image') {
+                try {
+                    const base64Clean = fileOrDataUrl.split(',')[1];
+                    const formData = new FormData();
+                    formData.append('key', '6d207e02198a847aa98d0a2a901485a5');
+                    formData.append('action', 'upload');
+                    formData.append('source', base64Clean);
+                    formData.append('format', 'json');
+
+                    const res = await fetch('https://freeimage.host/api/1/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data && data.status_code === 200 && data.image && data.image.url) {
+                        modalMediaData = data.image.url;
+                        modalMediaType = 'image';
+                        document.getElementById('ed-url').value = data.image.url;
                         updateModalPreview();
                         showToast(I18N[appState.lang].uploadedMediaToast, "✅");
                         return;
                     }
+                } catch (err) {
+                    console.warn("Error subiendo a freeimage.host:", err);
                 }
-            } catch (err) {
-                console.warn("Catbox fallback triggered:", err);
-            }
-            // Fallback secundario: tmpfiles.org
-            try {
-                const fd2 = new FormData();
-                fd2.append('file', fileOrBlob, filename);
-                const res2 = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd2 });
-                const json2 = await res2.json();
-                if (json2 && json2.data && json2.data.url) {
-                    // Convertir url de página a enlace directo de descarga
-                    const directUrl = json2.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-                    modalMediaData = directUrl;
-                    modalMediaType = type;
-                    document.getElementById('ed-url').value = directUrl;
-                    updateModalPreview();
-                    showToast(I18N[appState.lang].uploadedMediaToast, "✅");
-                }
-            } catch (e2) {
-                console.warn("No se pudo subir a hosting externo, se mantiene local:", e2);
-            }
-        }
-            // Construir payload compacto (incluye URLs públicas o imágenes base64 ligeras)
-            const compactPayload = {
-                t: appState.theme,
-                c: appState.cover,
-                doors: appState.doors.map(d => ({
-                    e: d.emoji,
-                    t: d.title,
-                    m: d.message,
-                    c: d.coupon || '',
-                    i: (d.image && (!d.image.startsWith('data:') || d.image.length < 18000)) ? d.image : '',
-                    y: (d.image && (!d.image.startsWith('data:') || d.image.length < 18000)) ? d.mediaType : 'none'
-                }))
-            };
-
-            const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
-        // Sube la foto o video a un servidor gratuito anónimo (Catbox / tmpfiles) para obtener una URL pública compartible
-        async function uploadMediaToPublicHost(fileOrBlob, filename, type) {
-            showToast(I18N[appState.lang].uploadingMediaMsg, "☁️");
-            try {
-                const formData = new FormData();
-                formData.append('reqtype', 'fileupload');
-                formData.append('fileToUpload', fileOrBlob, filename);
-
-                const res = await fetch('https://catbox.moe/user/api.php', {
-                    method: 'POST',
-                    body: formData
-                });
-                if (res.ok) {
-                    const publicUrl = (await res.text()).trim();
-                    if (publicUrl.startsWith('http')) {
-                        modalMediaData = publicUrl;
-                        modalMediaType = type;
-                        document.getElementById('ed-url').value = publicUrl;
-                        updateModalPreview();
-                        showToast(I18N[appState.lang].uploadedMediaToast, "✅");
-                        return;
+            } else {
+                // Para videos cortos usar Catbox
+                try {
+                    const fd = new FormData();
+                    fd.append('reqtype', 'fileupload');
+                    fd.append('fileToUpload', fileOrDataUrl, filename);
+                    const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd });
+                    if (res.ok) {
+                        const publicUrl = (await res.text()).trim();
+                        if (publicUrl.startsWith('http')) {
+                            modalMediaData = publicUrl;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = publicUrl;
+                            updateModalPreview();
+                            showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                            return;
+                        }
                     }
+                } catch (e2) {
+                    console.warn("Error subiendo video:", e2);
                 }
-            } catch (err) {
-                console.warn("Catbox fallback triggered:", err);
-            }
-            // Fallback secundario: tmpfiles.org
-            try {
-                const fd2 = new FormData();
-                fd2.append('file', fileOrBlob, filename);
-                const res2 = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd2 });
-                const json2 = await res2.json();
-                if (json2 && json2.data && json2.data.url) {
-                    // Convertir url de página a enlace directo de descarga
-                    const directUrl = json2.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-                    modalMediaData = directUrl;
-                    modalMediaType = type;
-                    document.getElementById('ed-url').value = directUrl;
-                    updateModalPreview();
-                    showToast(I18N[appState.lang].uploadedMediaToast, "✅");
-                }
-            } catch (e2) {
-                console.warn("No se pudo subir a hosting externo, se mantiene local:", e2);
             }
         }
 
