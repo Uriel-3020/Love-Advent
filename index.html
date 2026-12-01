@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LoveAdvent • Calendario de Adviento Gratis para Parejas 🎄❤️</title>
+    <title>LoveAdvent • Calendario de Adviento Gratis para Parejas y Amigos 🎄✨</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -141,7 +141,7 @@
                 <span class="w-9 h-9 rounded-xl theme-accent-bg flex items-center justify-center text-lg shadow-md group-hover:scale-105 transition">🎄</span>
                 <div>
                     <span class="font-serif font-bold text-base sm:text-lg tracking-tight block leading-none">LoveAdvent</span>
-                    <span data-i18n="brandTag" class="text-[10px] opacity-65 tracking-wider uppercase">Free for Couples Worldwide</span>
+                    <span data-i18n="brandTag" class="text-[10px] opacity-65 tracking-wider uppercase">Gratis para Parejas y Amigos</span>
                 </div>
             </a>
 
@@ -171,6 +171,11 @@
                         <span>🎁</span> <span data-i18n="shareBtn">Compartir Gratis</span>
                     </button>
                 </div>
+
+                <!-- Botón para que quien recibe el regalo pueda crear el suyo propio -->
+                <button type="button" id="recipient-create-own-btn" onclick="createNewFromRecipient()" class="hidden px-3.5 py-1.5 rounded-xl theme-accent-bg text-xs font-extrabold shadow-lg hover:opacity-95 transition flex items-center gap-1.5">
+                    <span>✨</span> <span data-i18n="createOwnBtn">Crear el mío</span>
+                </button>
             </div>
         </div>
     </nav>
@@ -185,11 +190,11 @@
         </div>
 
         <h1 data-i18n="heroTitle" class="font-serif text-4xl sm:text-6xl font-bold mb-5 leading-tight">
-            Crea un Calendario de Adviento mágico para tu pareja
+            Crea un Calendario de Adviento mágico para tu pareja o amigos
         </h1>
 
         <p data-i18n="heroSubtitle" class="text-sm sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed" style="color: var(--text-muted);">
-            Personaliza 24 puertas con cartas de amor, recuerdos, fotos, videos o vales románticos. Genera un enlace único al instante y envíalo a cualquier parte del mundo.
+            Personaliza 24 puertas con cartas, bromas internas, recuerdos, fotos, videos o vales especiales. Genera un enlace único al instante y envíalo a quien más quieres en cualquier parte del mundo.
         </p>
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
@@ -206,12 +211,12 @@
             <div class="theme-card border rounded-2xl p-5">
                 <span class="text-2xl mb-2 block">💌</span>
                 <h3 data-i18n="step1Title" class="font-bold text-sm mb-1">1. Personaliza 24 días</h3>
-                <p data-i18n="step1Desc" class="text-xs opacity-75 leading-relaxed">Escribe mensajes, agrega cupones de citas, fotos o videos cortos para cada día de diciembre.</p>
+                <p data-i18n="step1Desc" class="text-xs opacity-75 leading-relaxed">Escribe mensajes, agrega cupones de citas o salidas, fotos y videos cortos para cada día de diciembre.</p>
             </div>
             <div class="theme-card border rounded-2xl p-5">
                 <span class="text-2xl mb-2 block">🔒</span>
                 <h3 data-i18n="step2Title" class="font-bold text-sm mb-1">2. Bloqueo real por fecha</h3>
-                <p data-i18n="step2Desc" class="text-xs opacity-75 leading-relaxed">Tu pareja solo podrá abrir cada puerta cuando llegue su día real en diciembre.</p>
+                <p data-i18n="step2Desc" class="text-xs opacity-75 leading-relaxed">Tu pareja o amistad solo podrá abrir cada puerta cuando llegue su día real en diciembre.</p>
             </div>
             <div class="theme-card border rounded-2xl p-5">
                 <span class="text-2xl mb-2 block">🌍</span>
@@ -482,34 +487,35 @@
 
     <script>
         // =====================================================================
-        // 1. DICCIONARIO MULTI-IDIOMA (ESPAÑOL / INGLÉS) PARA PAREJAS GLOBALES
+        // 1. DICCIONARIO MULTI-IDIOMA (ESPAÑOL / INGLÉS) PARA PAREJAS Y AMIGOS
         // =====================================================================
         const I18N = {
             es: {
-                brandTag: "Gratis para parejas del mundo",
+                brandTag: "Gratis para parejas y amigos",
                 themeLabel: "Tema:",
-                previewBtn: "Vista Pareja",
+                previewBtn: "Vista Regalo",
                 shareBtn: "Compartir Gratis",
+                createOwnBtn: "Crear el mío",
                 heroBadge: "100% Gratis • Sin suscripciones ni registros",
-                heroTitle: "Crea un Calendario de Adviento mágico para tu pareja",
-                heroSubtitle: "Personaliza 24 puertas con cartas de amor, recuerdos, fotos, videos o vales románticos. Genera un enlace único al instante y envíalo a cualquier parte del mundo.",
+                heroTitle: "Crea un Calendario de Adviento mágico para tu pareja o amigos",
+                heroSubtitle: "Personaliza 24 puertas con cartas, recuerdos, fotos, videos o vales especiales. Genera un enlace único al instante y envíalo a cualquier parte del mundo.",
                 startBtn: "Crear mi Calendario Ahora",
                 demoBtn: "Ver Ejemplo en Vivo",
                 step1Title: "1. Personaliza 24 días",
-                step1Desc: "Escribe mensajes, agrega cupones de citas, fotos o videos cortos para cada día de diciembre.",
+                step1Desc: "Escribe mensajes, agrega cupones de citas o salidas, fotos y videos cortos para cada día de diciembre.",
                 step2Title: "2. Bloqueo real por fecha",
-                step2Desc: "Tu pareja solo podrá abrir cada puerta cuando llegue su día real en diciembre.",
+                step2Desc: "Esa persona especial solo podrá abrir cada puerta cuando llegue su día real en diciembre.",
                 step3Title: "3. Envía gratis al mundo",
                 step3Desc: "Obtén un link directo para WhatsApp o descarga el archivo listo sin pagar nada.",
                 editorTag: "Editor",
                 simReal: "Fecha real hoy",
                 editCoverBtn: "Editar Portada",
                 backToEditBtn: "Volver a Editar",
-                footerText: "Hecho para celebrar el amor en todo el mundo",
+                footerText: "Hecho para celebrar el amor y la amistad en todo el mundo",
                 modalEditTitle: "Personalizar Puerta",
                 labelEmoji: "Emoji",
                 labelTitle: "Título",
-                labelMessage: "Mensaje romántico",
+                labelMessage: "Mensaje especial",
                 labelCoupon: "Cupón / Vale especial (Opcional)",
                 labelMedia: "Foto o Video (Opcional)",
                 removeMedia: "Quitar",
@@ -518,51 +524,52 @@
                 cancelBtn: "Cancelar",
                 saveBtn: "Guardar",
                 labelBadge: "Etiqueta superior",
-                labelHeroTitle: "Título para tu pareja",
+                labelHeroTitle: "Título para esa persona especial",
                 labelSubtitle: "Dedicatoria",
                 closeGiftBtn: "Guardar en mi corazón ❤️",
                 shareModalTitle: "🎁 Envía tu Calendario Gratis",
                 shareOpt1Title: "🔗 Opción 1: Enlace Único (WhatsApp / Instagram)",
-                shareOpt1Desc: "Todos tus textos, temas y enlaces van comprimidos dentro de esta URL. Al abrirla, tu pareja verá únicamente su regalo.",
+                shareOpt1Desc: "Todos tus textos, temas y enlaces van comprimidos dentro de esta URL. Al abrirla, verá únicamente su regalo.",
                 copyBtn: "Copiar",
                 heavyMediaTitle: "📸 Subiste fotos o videos desde tu dispositivo:",
                 heavyMediaDesc: "Como los archivos de video/foto son pesados para una URL, descarga el archivo interactivo abajo para enviárselo completo.",
                 shareOpt2Title: "📄 Opción 2: Descargar Archivo Regalo (.html)",
                 shareOpt2Desc: "Descarga una página independiente con tus textos, fotos y videos incrustados dentro. Funciona sin internet.",
                 downloadHtmlBtn: "Descargar Calendario Regalo (.html)",
-                defaultBadge: "24 Días de Amor • Diciembre",
-                defaultTitle: "Para el amor de mi vida ❤️",
-                defaultSubtitle: "Cada día de diciembre hasta Navidad guarda un pequeño secreto o recuerdo pensado solo para ti. Abre la puerta de hoy ✨",
+                defaultBadge: "24 Días Especiales • Diciembre",
+                defaultTitle: "Para alguien muy especial ❤️",
+                defaultSubtitle: "Cada día de diciembre hasta Navidad guarda un pequeño secreto, broma o recuerdo pensado solo para ti. Abre la puerta de hoy ✨",
                 lockedToast: "Vuelve el {day} de diciembre para abrir esta sorpresa ✨",
                 copiedToast: "¡Enlace copiado! Listo para enviarlo por WhatsApp",
                 savedToast: "Cambios guardados automáticamente"
             },
             en: {
-                brandTag: "Free for Couples Worldwide",
+                brandTag: "Free for Couples & Friends",
                 themeLabel: "Theme:",
-                previewBtn: "Partner View",
+                previewBtn: "Gift View",
                 shareBtn: "Share Free",
+                createOwnBtn: "Create Mine",
                 heroBadge: "100% Free • No subscriptions or sign-ups",
-                heroTitle: "Create a magical Advent Calendar for your partner",
-                heroSubtitle: "Customize 24 doors with love letters, memories, photos, videos, or romantic coupons. Generate a unique link instantly and send it anywhere in the world.",
+                heroTitle: "Create a magical Advent Calendar for your partner or friends",
+                heroSubtitle: "Customize 24 doors with letters, inside jokes, memories, photos, videos, or special coupons. Generate a unique link instantly and send it anywhere in the world.",
                 startBtn: "Create My Calendar Now",
                 demoBtn: "See Live Example",
                 step1Title: "1. Customize 24 days",
-                step1Desc: "Write messages, add date coupons, photos, or short videos for every day of December.",
+                step1Desc: "Write messages, add hangout or date coupons, photos, and short videos for every day of December.",
                 step2Title: "2. Real date lock",
-                step2Desc: "Your partner can only unlock each door when its actual December day arrives.",
+                step2Desc: "Your recipient can only unlock each door when its actual December day arrives.",
                 step3Title: "3. Send free worldwide",
                 step3Desc: "Get a direct link for WhatsApp or download the standalone file completely free.",
                 editorTag: "Editor",
                 simReal: "Real date today",
                 editCoverBtn: "Edit Cover",
                 backToEditBtn: "Back to Editor",
-                footerText: "Made to celebrate love around the world",
+                footerText: "Made to celebrate love & friendship around the world",
                 modalEditTitle: "Customize Door",
                 labelEmoji: "Emoji",
                 labelTitle: "Title",
-                labelMessage: "Romantic message",
-                labelCoupon: "Love Coupon / Voucher (Optional)",
+                labelMessage: "Special message",
+                labelCoupon: "Special Coupon / Voucher (Optional)",
                 labelMedia: "Photo or Video (Optional)",
                 removeMedia: "Remove",
                 uploadPcBtn: "📁 Upload photo or video from your device",
@@ -570,23 +577,23 @@
                 cancelBtn: "Cancel",
                 saveBtn: "Save",
                 labelBadge: "Top badge",
-                labelHeroTitle: "Title for your partner",
+                labelHeroTitle: "Title for your recipient",
                 labelSubtitle: "Dedication",
                 closeGiftBtn: "Keep in my heart ❤️",
                 shareModalTitle: "🎁 Send Your Calendar for Free",
                 shareOpt1Title: "🔗 Option 1: Direct Link (WhatsApp / Instagram)",
-                shareOpt1Desc: "All your texts, theme, and links are compressed inside this URL. Your partner will only see their gift.",
+                shareOpt1Desc: "All your texts, theme, and links are compressed inside this URL. They will only see their gift.",
                 copyBtn: "Copy",
                 heavyMediaTitle: "📸 You uploaded local photos or videos:",
                 heavyMediaDesc: "Since local media files are too large for a URL, download the standalone gift file below to send everything included.",
                 shareOpt2Title: "📄 Option 2: Download Gift File (.html)",
                 shareOpt2Desc: "Download a self-contained webpage with your texts, photos, and videos embedded inside.",
                 downloadHtmlBtn: "Download Gift Calendar (.html)",
-                defaultBadge: "24 Days of Love • December",
-                defaultTitle: "For the love of my life ❤️",
-                defaultSubtitle: "Every day of December until Christmas holds a little secret or memory made just for you. Open today's door ✨",
+                defaultBadge: "24 Special Days • December",
+                defaultTitle: "For someone truly special ❤️",
+                defaultSubtitle: "Every day of December until Christmas holds a little secret, joke, or memory made just for you. Open today's door ✨",
                 lockedToast: "Come back on December {day} to unlock this surprise ✨",
-                copiedToast: "Link copied! Ready to send to your partner",
+                copiedToast: "Link copied! Ready to send via WhatsApp",
                 savedToast: "Changes saved automatically"
             }
         };
@@ -679,15 +686,17 @@
         let activeDoorNum = 1;
         let modalMediaData = '';
         let modalMediaType = 'none';
-        let openedRecipientDoors = JSON.parse(localStorage.getItem('loveadvent_opened_v1') || '[]');
+        let currentCalendarStorageKey = 'loveadvent_opened_default';
+        let openedRecipientDoors = [];
 
-        function openDB() {
-            return new Promise((resolve, reject) => {
-                const req = indexedDB.open(DB_NAME, 1);
-                req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
+        // Genera una clave única por calendario para que si alguien recibe varios (pareja, amigos, etc.) no se mezclen sus puertas abiertas
+        function computeCalendarStorageKey(seedStr) {
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+                hash |= 0;
+            }
+            return `loveadvent_opened_${Math.abs(hash)}`;
         }
 
         async function saveDraftToDB() {
@@ -726,6 +735,7 @@
             if (hash && hash.startsWith('#c=')) {
                 try {
                     const compressed = hash.slice(3);
+                    currentCalendarStorageKey = computeCalendarStorageKey(compressed);
                     const decompressed = LZString.decompressFromEncodedURIComponent(compressed);
                     const sharedPayload = JSON.parse(decompressed);
                     if (sharedPayload && sharedPayload.doors) {
@@ -755,6 +765,8 @@
                     appState.doors = saved.doors;
                 }
             }
+
+            openedRecipientDoors = JSON.parse(localStorage.getItem(currentCalendarStorageKey) || '[]');
 
             setTheme(appState.theme, false);
             applyTranslations();
@@ -826,6 +838,24 @@
             renderView();
         }
 
+        // Permite que quien recibe un calendario pueda crear uno nuevo para su pareja o amigos sin borrar su regalo
+        async function createNewFromRecipient() {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            const saved = await loadDraftFromDB();
+            if (saved && saved.doors && saved.doors.length === 24) {
+                appState.theme = saved.theme || 'wine';
+                appState.cover = saved.cover || appState.cover;
+                appState.doors = saved.doors;
+            } else {
+                initDefaultContent();
+            }
+            appState.view = 'editor';
+            appState.isPreview = false;
+            setTheme(appState.theme, false);
+            renderView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function togglePreviewMode() {
             appState.isPreview = !appState.isPreview;
             renderView();
@@ -835,6 +865,7 @@
             const landing = document.getElementById('landing-hero');
             const workspace = document.getElementById('calendar-workspace');
             const creatorActions = document.getElementById('creator-nav-actions');
+            const recipientCreateBtn = document.getElementById('recipient-create-own-btn');
             const themeSwitcher = document.getElementById('theme-switcher');
             const editorToolbar = document.getElementById('editor-toolbar');
             const recipientBanner = document.getElementById('recipient-status-banner');
@@ -844,6 +875,7 @@
                 landing.classList.remove('hidden');
                 workspace.classList.add('hidden');
                 creatorActions.classList.add('hidden');
+                recipientCreateBtn.classList.add('hidden');
                 themeSwitcher.classList.add('hidden');
                 return;
             }
@@ -863,9 +895,11 @@
 
                 if (appState.isPreview) {
                     creatorActions.classList.remove('hidden');
+                    recipientCreateBtn.classList.add('hidden');
                     exitPreviewBar.classList.remove('hidden');
                 } else {
                     creatorActions.classList.add('hidden');
+                    recipientCreateBtn.classList.remove('hidden');
                     themeSwitcher.classList.add('hidden');
                     exitPreviewBar.classList.add('hidden');
                 }
@@ -884,6 +918,7 @@
             } else {
                 editorToolbar.classList.remove('hidden');
                 creatorActions.classList.remove('hidden');
+                recipientCreateBtn.classList.add('hidden');
                 themeSwitcher.classList.remove('hidden');
                 recipientBanner.classList.add('hidden');
                 exitPreviewBar.classList.add('hidden');
@@ -1144,7 +1179,7 @@
 
             if (!openedRecipientDoors.includes(door.day)) {
                 openedRecipientDoors.push(door.day);
-                localStorage.setItem('loveadvent_opened_v1', JSON.stringify(openedRecipientDoors));
+                localStorage.setItem(currentCalendarStorageKey, JSON.stringify(openedRecipientDoors));
                 renderDoorsGrid();
                 if (typeof confetti === 'function') {
                     confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
