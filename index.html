@@ -1060,19 +1060,29 @@
                     const img = new Image();
                     img.onload = async () => {
                         const canvas = document.createElement('canvas');
-                        const maxW = 900;
+                        const maxW = 800;
                         let w = img.width, h = img.height;
                         if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
                         canvas.width = w; canvas.height = h;
                         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
-                        modalMediaData = compressedDataUrl;
+                        const hdDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+                        // Generar también versión ultra-compacta (320px) por si falla la nube, para que viaje dentro de la URL
+                        const miniCanvas = document.createElement('canvas');
+                        const miniMax = 300;
+                        let mw = img.width, mh = img.height;
+                        if (mw > miniMax) { mh = Math.round((mh * miniMax) / mw); mw = miniMax; }
+                        miniCanvas.width = mw; miniCanvas.height = mh;
+                        miniCanvas.getContext('2d').drawImage(img, 0, 0, mw, mh);
+                        const compactDataUrl = miniCanvas.toDataURL('image/jpeg', 0.55);
+
+                        modalMediaData = compactDataUrl;
                         modalMediaType = 'image';
                         document.getElementById('ed-url').value = '';
                         updateModalPreview();
 
-                        // Subir a alojamiento público gratuito para que viaje dentro del link compartido
-                        await uploadMediaToPublicHost(compressedDataUrl, 'photo.jpg', 'image');
+                        // Intentar subir versión HD a la nube (ImgBB / freeimage.host)
+                        await uploadMediaToPublicHost(hdDataUrl, 'photo.jpg', 'image');
                     };
                     img.src = ev.target.result;
                 };
@@ -1090,43 +1100,66 @@
             }
         }
 
-        // Sube fotos directamente a freeimage.host (con fallback CORS automático para GitHub Pages)
+        // Sube fotos HD a ImgBB / freeimage.host con CORS nativo; si fallan, conserva la versión compacta incrustada en el link
         async function uploadMediaToPublicHost(fileOrDataUrl, filename, type) {
             showToast(I18N[appState.lang].uploadingMediaMsg, "☁️");
 
             if (type === 'image') {
                 const base64Clean = fileOrDataUrl.split(',')[1];
-                const endpoints = [
-                    'https://freeimage.host/api/1/upload',
-                    'https://corsproxy.io/?' + encodeURIComponent('https://freeimage.host/api/1/upload')
-                ];
 
-                for (const endpoint of endpoints) {
-                    try {
-                        const formData = new FormData();
-                        formData.append('key', '6d207e02198a847aa98d0a2a901485a5');
-                        formData.append('action', 'upload');
-                        formData.append('source', base64Clean);
-                        formData.append('format', 'json');
-
-                        const res = await fetch(endpoint, {
-                            method: 'POST',
-                            body: formData
-                        });
-                        const data = await res.json();
-                        if (data && data.status_code === 200 && data.image && data.image.url) {
-                            modalMediaData = data.image.url;
+                // 1. Intentar con ImgBB (soporta CORS nativo desde GitHub Pages sin proxy)
+                try {
+                    const fdImgbb = new FormData();
+                    fdImgbb.append('image', base64Clean);
+                    const resImgbb = await fetch('https://api.imgbb.com/1/upload?key=2d46e8e729713163002b2a44c3c864e7', {
+                        method: 'POST',
+                        body: fdImgbb
+                    });
+                    if (resImgbb.ok) {
+                        const jsonImgbb = await resImgbb.json();
+                        if (jsonImgbb && jsonImgbb.success && jsonImgbb.data && jsonImgbb.data.url) {
+                            modalMediaData = jsonImgbb.data.url;
                             modalMediaType = 'image';
-                            document.getElementById('ed-url').value = data.image.url;
+                            document.getElementById('ed-url').value = jsonImgbb.data.url;
                             updateModalPreview();
                             showToast(I18N[appState.lang].uploadedMediaToast, "✅");
                             return;
                         }
-                    } catch (err) {
-                        console.warn("Reintentando subida a freeimage.host...", err);
                     }
-                }
-                showToast("No se pudo conectar con freeimage.host, intenta pegar un link directo", "⚠️");
+                } catch (e1) {}
+
+                // 2. Intentar con freeimage.host enviando Blob real
+                try {
+                    const byteChars = atob(base64Clean);
+                    const byteNumbers = new Array(byteChars.length);
+                    for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+                    const blob = new Blob([new Uint8Array(byteNumbers)], { type: 'image/jpeg' });
+
+                    const fdFree = new FormData();
+                    fdFree.append('key', '6d207e02198a847aa98d0a2a901485a5');
+                    fdFree.append('action', 'upload');
+                    fdFree.append('source', blob, 'photo.jpg');
+                    fdFree.append('format', 'json');
+
+                    const resFree = await fetch('https://freeimage.host/api/1/upload', {
+                        method: 'POST',
+                        body: fdFree
+                    });
+                    if (resFree.ok) {
+                        const dataFree = await resFree.json();
+                        if (dataFree && dataFree.status_code === 200 && dataFree.image && dataFree.image.url) {
+                            modalMediaData = dataFree.image.url;
+                            modalMediaType = 'image';
+                            document.getElementById('ed-url').value = dataFree.image.url;
+                            updateModalPreview();
+                            showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                            return;
+                        }
+                    }
+                } catch (e2) {}
+
+                // 3. Plan C infalible: ya quedó guardada la versión optimizada dentro del propio enlace
+                showToast("✅ Foto optimizada y lista dentro del enlace", "📸");
             } else {
                 // Para videos cortos usar Catbox
                 try {
@@ -1254,10 +1287,10 @@
         // 7. COMPARTIR ENLACE COMPRIMIDO
         // =====================================================================
         function openShareModal() {
-            const hasUnuploadedLocalFiles = appState.doors.some(d => d.image && d.image.startsWith('data:'));
+            const hasUnuploadedVideo = appState.doors.some(d => d.image && d.image.startsWith('data:video'));
             const notice = document.getElementById('local-media-notice');
 
-            if (hasUnuploadedLocalFiles) {
+            if (hasUnuploadedVideo) {
                 notice.classList.remove('hidden');
             } else {
                 notice.classList.add('hidden');
@@ -1266,14 +1299,17 @@
             const compactPayload = {
                 t: appState.theme,
                 c: appState.cover,
-                doors: appState.doors.map(d => ({
-                    e: d.emoji,
-                    t: d.title,
-                    m: d.message,
-                    c: d.coupon || '',
-                    i: (d.image && !d.image.startsWith('data:')) ? d.image : '',
-                    y: (d.image && !d.image.startsWith('data:')) ? (d.mediaType || 'image') : 'none'
-                }))
+                doors: appState.doors.map(d => {
+                    const isVideoData = d.image && d.image.startsWith('data:video');
+                    return {
+                        e: d.emoji,
+                        t: d.title,
+                        m: d.message,
+                        c: d.coupon || '',
+                        i: (d.image && !isVideoData) ? d.image : '',
+                        y: (d.image && !isVideoData) ? (d.mediaType || 'image') : 'none'
+                    };
+                })
             };
 
             const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
