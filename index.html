@@ -15,6 +15,9 @@
     <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Video.js (Reproductor de video profesional) -->
+    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -121,6 +124,25 @@
 
         .theme-glow {
             background-color: var(--glow);
+        }
+
+        /* Personalización elegante para Video.js */
+        .video-js.vjs-love-theme {
+            border-radius: 1rem;
+            overflow: hidden;
+            width: 100%;
+            max-height: 18rem;
+        }
+        .video-js.vjs-love-theme .vjs-big-play-button {
+            background-color: rgba(36, 7, 12, 0.85);
+            border-color: #e8c15a;
+            color: #f5d98e;
+            border-radius: 9999px;
+            width: 3.5rem;
+            height: 3.5rem;
+            line-height: 3.3rem;
+            margin-left: -1.75rem;
+            margin-top: -1.75rem;
         }
     </style>
 </head>
@@ -434,7 +456,9 @@
                 <div class="mb-5 flex justify-center">
                     <div id="rev-emoji" class="w-20 h-20 rounded-2xl bg-black/5 flex items-center justify-center text-5xl">❤️</div>
                     <img id="rev-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" alt="Memory" class="hidden w-full max-h-72 object-contain rounded-2xl shadow-md">
-                    <video id="rev-vid" controls playsinline class="hidden w-full max-h-72 rounded-2xl shadow-md bg-black"></video>
+                    <div id="rev-vid-wrapper" class="hidden w-full">
+                        <video id="rev-vid" class="video-js vjs-love-theme vjs-big-play-centered" controls preload="auto" playsinline></video>
+                    </div>
                 </div>
                 <h3 id="rev-title" class="font-serif text-2xl sm:text-3xl font-bold mb-3"></h3>
                 <p id="rev-message" class="text-sm sm:text-base opacity-85 leading-relaxed whitespace-pre-line mb-6"></p>
@@ -715,6 +739,7 @@
         let modalMediaType = 'none';
         let openedRecipientDoors = [];
         let currentCalendarStorageKey = 'loveadvent_opened_default';
+        let vjsPlayerInstance = null;
 
         // Abre o crea la base de datos local IndexedDB
         function openDB() {
@@ -1190,10 +1215,52 @@
                 // 3. Plan C infalible: ya quedó guardada la versión optimizada dentro del propio enlace
                 showToast("✅ Foto optimizada y lista dentro del enlace", "📸");
             } else {
-                // Para videos cortos probar múltiples alojamientos gratuitos con CORS nativo
+                // Para videos cortos probar alojamientos que sirvan el binario directo para Video.js
                 showToast("Subiendo video a la nube...", "🎥");
 
-                // 1. tmpfiles.org (CORS nativo *, devuelve link directo reemplazando dominio por /dl/)
+                // 1. litterbox.catbox.moe (sirve MP4 directo con Range headers para Video.js)
+                try {
+                    const fdLitter = new FormData();
+                    fdLitter.append('reqtype', 'fileupload');
+                    fdLitter.append('time', '72h');
+                    fdLitter.append('fileToUpload', fileOrDataUrl, filename || 'video.mp4');
+                    const resLitter = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
+                        method: 'POST',
+                        body: fdLitter
+                    });
+                    if (resLitter.ok) {
+                        const pubUrl = (await resLitter.text()).trim();
+                        if (pubUrl.startsWith('http')) {
+                            modalMediaData = pubUrl;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = pubUrl;
+                            updateModalPreview();
+                            showToast("✅ ¡Video subido y listo para Video.js!", "🎥");
+                            return;
+                        }
+                    }
+                } catch (eLitter) {}
+
+                // 2. uguu.se (devuelve enlace directo al archivo mp4)
+                try {
+                    const fdUguu = new FormData();
+                    fdUguu.append('files[]', fileOrDataUrl, filename || 'video.mp4');
+                    const resUguu = await fetch('https://uguu.se/upload', { method: 'POST', body: fdUguu });
+                    if (resUguu.ok) {
+                        const dataUguu = await resUguu.json();
+                        if (dataUguu && dataUguu.success && dataUguu.files && dataUguu.files[0] && dataUguu.files[0].url) {
+                            const pubUrl2 = dataUguu.files[0].url;
+                            modalMediaData = pubUrl2;
+                            modalMediaType = 'video';
+                            document.getElementById('ed-url').value = pubUrl2;
+                            updateModalPreview();
+                            showToast("✅ ¡Video subido y listo para Video.js!", "🎥");
+                            return;
+                        }
+                    }
+                } catch (eUguu) {}
+
+                // 3. tmpfiles.org como último recurso
                 try {
                     const fdTmp = new FormData();
                     fdTmp.append('file', fileOrDataUrl, filename || 'video.mp4');
@@ -1209,74 +1276,11 @@
                             modalMediaType = 'video';
                             document.getElementById('ed-url').value = directVidUrl;
                             updateModalPreview();
-                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
+                            showToast("✅ ¡Video subido y listo para Video.js!", "🎥");
                             return;
                         }
                     }
                 } catch (eTmp) {}
-
-                // 2. file.io (CORS nativo *)
-                try {
-                    const fdFileIo = new FormData();
-                    fdFileIo.append('file', fileOrDataUrl, filename || 'video.mp4');
-                    const resFileIo = await fetch('https://file.io/?expires=14d', {
-                        method: 'POST',
-                        body: fdFileIo
-                    });
-                    if (resFileIo.ok) {
-                        const jsonFileIo = await resFileIo.json();
-                        if (jsonFileIo && jsonFileIo.success && jsonFileIo.link) {
-                            modalMediaData = jsonFileIo.link;
-                            modalMediaType = 'video';
-                            document.getElementById('ed-url').value = jsonFileIo.link;
-                            updateModalPreview();
-                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
-                            return;
-                        }
-                    }
-                } catch (eFileIo) {}
-
-                // 3. uguu.se
-                try {
-                    const fdUguu = new FormData();
-                    fdUguu.append('files[]', fileOrDataUrl, filename || 'video.mp4');
-                    const resUguu = await fetch('https://uguu.se/upload', { method: 'POST', body: fdUguu });
-                    if (resUguu.ok) {
-                        const dataUguu = await resUguu.json();
-                        if (dataUguu && dataUguu.success && dataUguu.files && dataUguu.files[0] && dataUguu.files[0].url) {
-                            const pubUrl = dataUguu.files[0].url;
-                            modalMediaData = pubUrl;
-                            modalMediaType = 'video';
-                            document.getElementById('ed-url').value = pubUrl;
-                            updateModalPreview();
-                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
-                            return;
-                        }
-                    }
-                } catch (eUguu) {}
-
-                // 4. litterbox.catbox.moe
-                try {
-                    const fdLitter = new FormData();
-                    fdLitter.append('reqtype', 'fileupload');
-                    fdLitter.append('time', '72h');
-                    fdLitter.append('fileToUpload', fileOrDataUrl, filename || 'video.mp4');
-                    const resLitter = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
-                        method: 'POST',
-                        body: fdLitter
-                    });
-                    if (resLitter.ok) {
-                        const pubUrl2 = (await resLitter.text()).trim();
-                        if (pubUrl2.startsWith('http')) {
-                            modalMediaData = pubUrl2;
-                            modalMediaType = 'video';
-                            document.getElementById('ed-url').value = pubUrl2;
-                            updateModalPreview();
-                            showToast("✅ ¡Video subido y listo para compartir!", "🎥");
-                            return;
-                        }
-                    }
-                } catch (eLitter) {}
 
                 showToast("No se pudo alojar el video automáticamente. Pega un link directo .mp4 si deseas compartirlo.", "⚠️");
             }
@@ -1494,28 +1498,40 @@
             document.getElementById('rev-message').textContent = door.message;
 
             const imgEl = document.getElementById('rev-img');
-            const vidEl = document.getElementById('rev-vid');
+            const vidWrapper = document.getElementById('rev-vid-wrapper');
             const emojiEl = document.getElementById('rev-emoji');
 
-            vidEl.pause();
+            if (vjsPlayerInstance) {
+                vjsPlayerInstance.pause();
+            }
 
             if (door.image && door.image.trim() !== '') {
-                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(door.image) || door.image.includes('tmpfiles.org/dl/') || door.image.includes('file.io/') || door.image.includes('catbox.moe/');
+                const isVideo = door.mediaType === 'video' || door.image.startsWith('data:video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(door.image) || door.image.includes('tmpfiles.org/dl/') || door.image.includes('file.io/') || door.image.includes('catbox.moe/') || door.image.includes('uguu.se/');
                 if (isVideo) {
                     imgEl.classList.add('hidden');
                     emojiEl.classList.add('hidden');
-                    vidEl.src = door.image;
-                    vidEl.load();
-                    vidEl.classList.remove('hidden');
+                    vidWrapper.classList.remove('hidden');
+
+                    if (!vjsPlayerInstance && typeof videojs === 'function') {
+                        vjsPlayerInstance = videojs('rev-vid', {
+                            fluid: true,
+                            responsive: true,
+                            controls: true,
+                            preload: 'auto'
+                        });
+                    }
+
+                    // Intentar reproducir directo y, si el host bloquea streaming parcial, convertir a Blob reproducible
+                    loadVideoIntoPlayer(door.image);
                 } else {
-                    vidEl.classList.add('hidden');
+                    vidWrapper.classList.add('hidden');
                     emojiEl.classList.add('hidden');
                     imgEl.src = door.image;
                     imgEl.classList.remove('hidden');
                 }
             } else {
                 imgEl.classList.add('hidden');
-                vidEl.classList.add('hidden');
+                vidWrapper.classList.add('hidden');
                 emojiEl.textContent = door.emoji || '❤️';
                 emojiEl.classList.remove('hidden');
             }
@@ -1552,6 +1568,38 @@
             }
 
             openModal('modal-reveal');
+        }
+
+        // Carga el video en Video.js con respaldo automático a Blob si el servidor remoto bloquea Range requests
+        async function loadVideoIntoPlayer(videoUrl) {
+            if (!vjsPlayerInstance) return;
+            vjsPlayerInstance.src({ src: videoUrl, type: 'video/mp4' });
+
+            // Si falla la carga directa en 2.5s o dispara error, descargarlo como Blob en memoria para reproducirlo al 100%
+            let fallbackTriggered = false;
+            const triggerBlobFallback = async () => {
+                if (fallbackTriggered || videoUrl.startsWith('data:') || videoUrl.startsWith('blob:')) return;
+                fallbackTriggered = true;
+                try {
+                    const res = await fetch(videoUrl);
+                    if (res.ok) {
+                        const blob = await res.blob();
+                        const mp4Blob = new Blob([blob], { type: 'video/mp4' });
+                        const blobUrl = URL.createObjectURL(mp4Blob);
+                        vjsPlayerInstance.src({ src: blobUrl, type: 'video/mp4' });
+                        vjsPlayerInstance.load();
+                    }
+                } catch (e) {
+                    console.warn("Fallback Blob video:", e);
+                }
+            };
+
+            vjsPlayerInstance.one('error', triggerBlobFallback);
+            setTimeout(() => {
+                if (vjsPlayerInstance && vjsPlayerInstance.readyState() === 0) {
+                    triggerBlobFallback();
+                }
+            }, 2500);
         }
 
         // =====================================================================
@@ -1717,8 +1765,9 @@
 
         function closeModal(id) {
             if (id === 'modal-reveal') {
-                const vid = document.getElementById('rev-vid');
-                if (vid) { vid.pause(); vid.removeAttribute('src'); }
+                if (vjsPlayerInstance) {
+                    vjsPlayerInstance.pause();
+                }
                 const musicEmbed = document.getElementById('rev-music-embed');
                 if (musicEmbed) { musicEmbed.innerHTML = ''; }
             }
