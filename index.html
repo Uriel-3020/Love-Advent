@@ -299,7 +299,7 @@
     <!-- PIE DE PÁGINA GLOBAL                                                  -->
     <!-- ===================================================================== -->
     <footer class="relative z-10 text-center py-8 px-4 text-xs opacity-60 border-t border-white/10 mt-10">
-        <p>LoveAdvent • <span data-i18n="footerText">Hecho para celebrar el amor en todo el mundo</span> ❤️</p>
+        <p>LoveAdvent • <span data-i18n="footerText">Hecho por Héctor Uriel Vázquez Peña</span></p>
     </footer>
 
     <!-- ===================================================================== -->
@@ -449,14 +449,24 @@
                 <div id="share-link-section" class="bg-white p-4 rounded-2xl border border-[#e8c15a] shadow-sm">
                     <h4 class="font-bold text-sm mb-1" data-i18n="shareOpt1Title">🔗 Opción 1: Enlace Único (WhatsApp / Instagram)</h4>
                     <p class="text-xs opacity-75 mb-3 leading-relaxed" data-i18n="shareOpt1Desc">
-                        Todos tus textos, temas y enlaces van comprimidos dentro de esta URL. Al abrirla, tu pareja verá únicamente su regalo.
+                        Todos tus textos, fotos, temas y enlaces van dentro de esta URL. Al abrirla, verá únicamente su regalo.
                     </p>
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 mb-2.5">
                         <input type="text" id="share-url-box" readonly class="w-full px-3 py-2 rounded-xl bg-black/5 border border-black/15 text-xs select-all">
                         <button type="button" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-[#e8c15a] text-[#24070c] font-extrabold text-xs shrink-0" data-i18n="copyBtn">
                             Copiar
                         </button>
                     </div>
+                    <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <span>✂️</span> <span data-i18n="shortenBtn">Acortar Enlace (Link Corto Gratis)</span>
+                    </button>
+                </div>
+
+                <!-- Aviso si subió archivos locales que aún no tienen enlace nube -->
+                <div id="local-media-notice" class="hidden bg-amber-50 border border-amber-300 p-3.5 rounded-2xl text-xs text-amber-900 leading-relaxed">
+                    <strong data-i18n="heavyMediaTitle">📸 Archivo local detectado:</strong>
+                    <span data-i18n="heavyMediaDesc">Si alguna foto o video no pudo subirse a la nube pública por bloqueo de red, descarga el archivo interactivo abajo para enviarlo completo.</span>
+                </div>
                 </div>
 
                 <!-- Aviso si subió archivos locales pesados desde su PC -->
@@ -529,15 +539,15 @@
                 closeGiftBtn: "Guardar en mi corazón ❤️",
                 shareModalTitle: "🎁 Envía tu Calendario Gratis",
                 shareOpt1Title: "🔗 Opción 1: Enlace Único (WhatsApp / Instagram)",
-                shareOpt1Desc: "Todos tus textos, temas y enlaces van comprimidos dentro de esta URL. Al abrirla, verá únicamente su regalo.",
+                shareOpt1Desc: "Todos tus textos, fotos, temas y enlaces van dentro de esta URL. Al abrirla, verá únicamente su regalo.",
                 copyBtn: "Copiar",
-                heavyMediaTitle: "📸 Subiste fotos o videos desde tu dispositivo:",
-                heavyMediaDesc: "Como los archivos de video/foto son pesados para una URL, descarga el archivo interactivo abajo para enviárselo completo.",
-                shareOpt2Title: "📄 Opción 2: Descargar Archivo Regalo (.html)",
-                shareOpt2Desc: "Descarga una página independiente con tus textos, fotos y videos incrustados dentro. Funciona sin internet.",
-                downloadHtmlBtn: "Descargar Calendario Regalo (.html)",
-                defaultBadge: "24 Días Especiales • Diciembre",
-                defaultTitle: "Para alguien muy especial ❤️",
+                shortenBtn: "Acortar Enlace (Link Corto Gratis)",
+                shorteningMsg: "Acortando enlace...",
+                shortenedToast: "¡Enlace acortado y listo para copiar!",
+                uploadingMediaMsg: "Subiendo foto/video a la nube gratuita para compartir...",
+                uploadedMediaToast: "¡Foto/video listo para el enlace compartido!",
+                heavyMediaTitle: "📸 Archivo local detectado:",
+                heavyMediaDesc: "Si alguna foto o video no pudo subirse a la nube pública, descarga el archivo interactivo abajo para enviarlo completo.",
                 defaultSubtitle: "Cada día de diciembre hasta Navidad guarda un pequeño secreto, broma o recuerdo pensado solo para ti. Abre la puerta de hoy ✨",
                 lockedToast: "Vuelve el {day} de diciembre para abrir esta sorpresa ✨",
                 copiedToast: "¡Enlace copiado! Listo para enviarlo por WhatsApp",
@@ -582,15 +592,15 @@
                 closeGiftBtn: "Keep in my heart ❤️",
                 shareModalTitle: "🎁 Send Your Calendar for Free",
                 shareOpt1Title: "🔗 Option 1: Direct Link (WhatsApp / Instagram)",
-                shareOpt1Desc: "All your texts, theme, and links are compressed inside this URL. They will only see their gift.",
+                shareOpt1Desc: "All your texts, photos, theme, and links are included in this URL. They will only see their gift.",
                 copyBtn: "Copy",
-                heavyMediaTitle: "📸 You uploaded local photos or videos:",
-                heavyMediaDesc: "Since local media files are too large for a URL, download the standalone gift file below to send everything included.",
-                shareOpt2Title: "📄 Option 2: Download Gift File (.html)",
-                shareOpt2Desc: "Download a self-contained webpage with your texts, photos, and videos embedded inside.",
-                downloadHtmlBtn: "Download Gift Calendar (.html)",
-                defaultBadge: "24 Special Days • December",
-                defaultTitle: "For someone truly special ❤️",
+                shortenBtn: "Shorten Link (Free Short URL)",
+                shorteningMsg: "Shortening link...",
+                shortenedToast: "Short link ready to copy!",
+                uploadingMediaMsg: "Uploading photo/video to free cloud for sharing...",
+                uploadedMediaToast: "Photo/video ready for your share link!",
+                heavyMediaTitle: "📸 Local file detected:",
+                heavyMediaDesc: "If a file couldn't be hosted publicly, download the standalone gift file below to send everything included.",
                 defaultSubtitle: "Every day of December until Christmas holds a little secret, joke, or memory made just for you. Open today's door ✨",
                 lockedToast: "Come back on December {day} to unlock this surprise ✨",
                 copiedToast: "Link copied! Ready to send via WhatsApp",
@@ -675,19 +685,30 @@
             view: 'landing', // 'landing' | 'editor' | 'recipient'
             isPreview: false,
             simDay: 'real',
-            cover: {
-                badge: '',
-                title: '',
-                subtitle: ''
-            },
+            cover: { badge: '', title: '', subtitle: '' },
             doors: []
         };
 
         let activeDoorNum = 1;
         let modalMediaData = '';
         let modalMediaType = 'none';
-        let currentCalendarStorageKey = 'loveadvent_opened_default';
         let openedRecipientDoors = [];
+        let currentCalendarStorageKey = 'loveadvent_opened_default';
+
+        // Abre o crea la base de datos local IndexedDB
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
 
         // Genera una clave única por calendario para que si alguien recibe varios (pareja, amigos, etc.) no se mezclen sus puertas abiertas
         function computeCalendarStorageKey(seedStr) {
@@ -1038,39 +1059,151 @@
                 const reader = new FileReader();
                 reader.onload = (ev) => {
                     const img = new Image();
-                    img.onload = () => {
+                    img.onload = async () => {
                         const canvas = document.createElement('canvas');
-                        const maxW = 1080;
+                        const maxW = 900;
                         let w = img.width, h = img.height;
                         if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
                         canvas.width = w; canvas.height = h;
                         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        modalMediaData = canvas.toDataURL('image/jpeg', 0.82);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                        modalMediaData = compressedDataUrl;
                         modalMediaType = 'image';
                         document.getElementById('ed-url').value = '';
                         updateModalPreview();
+
+                        // Subir a alojamiento público gratuito para que viaje dentro del link compartido
+                        const blob = await (await fetch(compressedDataUrl)).blob();
+                        await uploadMediaToPublicHost(blob, 'photo.jpg', 'image');
                     };
                     img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
             } else if (file.type.startsWith('video/')) {
                 const reader = new FileReader();
-                reader.onload = (ev) => {
+                reader.onload = async (ev) => {
                     modalMediaData = ev.target.result;
                     modalMediaType = 'video';
                     document.getElementById('ed-url').value = '';
                     updateModalPreview();
+                    await uploadMediaToPublicHost(file, file.name || 'video.mp4', 'video');
                 };
                 reader.readAsDataURL(file);
             }
         }
 
+        // Sube la foto o video a un servidor gratuito anónimo (Catbox / Litterbox) para obtener una URL pública compartible
+        async function uploadMediaToPublicHost(fileOrBlob, filename, type) {
+            showToast(I18N[appState.lang].uploadingMediaMsg, "☁️");
+            try {
+                const formData = new FormData();
+                formData.append('reqtype', 'fileupload');
+                formData.append('fileToUpload', fileOrBlob, filename);
+
+                const res = await fetch('https://catbox.moe/user/api.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const publicUrl = (await res.text()).trim();
+                    if (publicUrl.startsWith('http')) {
+                        modalMediaData = publicUrl;
+                        modalMediaType = type;
+                        document.getElementById('ed-url').value = publicUrl;
+                        updateModalPreview();
+                        showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Catbox fallback triggered:", err);
+            }
+            // Fallback secundario: tmpfiles.org
+            try {
+                const fd2 = new FormData();
+                fd2.append('file', fileOrBlob, filename);
+                const res2 = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd2 });
+                const json2 = await res2.json();
+                if (json2 && json2.data && json2.data.url) {
+                    // Convertir url de página a enlace directo de descarga
+                    const directUrl = json2.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+                    modalMediaData = directUrl;
+                    modalMediaType = type;
+                    document.getElementById('ed-url').value = directUrl;
+                    updateModalPreview();
+                    showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                }
+            } catch (e2) {
+                console.warn("No se pudo subir a hosting externo, se mantiene local:", e2);
+            }
+        }
+            // Construir payload compacto (incluye URLs públicas o imágenes base64 ligeras)
+            const compactPayload = {
+                t: appState.theme,
+                c: appState.cover,
+                doors: appState.doors.map(d => ({
+                    e: d.emoji,
+                    t: d.title,
+                    m: d.message,
+                    c: d.coupon || '',
+                    i: (d.image && (!d.image.startsWith('data:') || d.image.length < 18000)) ? d.image : '',
+                    y: (d.image && (!d.image.startsWith('data:') || d.image.length < 18000)) ? d.mediaType : 'none'
+                }))
+            };
+
+            const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
+        // Sube la foto o video a un servidor gratuito anónimo (Catbox / tmpfiles) para obtener una URL pública compartible
+        async function uploadMediaToPublicHost(fileOrBlob, filename, type) {
+            showToast(I18N[appState.lang].uploadingMediaMsg, "☁️");
+            try {
+                const formData = new FormData();
+                formData.append('reqtype', 'fileupload');
+                formData.append('fileToUpload', fileOrBlob, filename);
+
+                const res = await fetch('https://catbox.moe/user/api.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const publicUrl = (await res.text()).trim();
+                    if (publicUrl.startsWith('http')) {
+                        modalMediaData = publicUrl;
+                        modalMediaType = type;
+                        document.getElementById('ed-url').value = publicUrl;
+                        updateModalPreview();
+                        showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Catbox fallback triggered:", err);
+            }
+            // Fallback secundario: tmpfiles.org
+            try {
+                const fd2 = new FormData();
+                fd2.append('file', fileOrBlob, filename);
+                const res2 = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd2 });
+                const json2 = await res2.json();
+                if (json2 && json2.data && json2.data.url) {
+                    // Convertir url de página a enlace directo de descarga
+                    const directUrl = json2.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+                    modalMediaData = directUrl;
+                    modalMediaType = type;
+                    document.getElementById('ed-url').value = directUrl;
+                    updateModalPreview();
+                    showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                }
+            } catch (e2) {
+                console.warn("No se pudo subir a hosting externo, se mantiene local:", e2);
+            }
+        }
+
         function handleUrlInput(val) {
-            const url = val.trim();
-            if (url.startsWith('http')) {
-                modalMediaData = url;
-                modalMediaType = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url) ? 'video' : 'image';
-            } else if (!url && !modalMediaData.startsWith('data:')) {
+            const trimmed = val.trim();
+            if (trimmed.startsWith('http')) {
+                modalMediaData = trimmed;
+                modalMediaType = /\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed) ? 'video' : 'image';
+            } else if (!trimmed && !modalMediaData.startsWith('data:')) {
                 modalMediaData = '';
                 modalMediaType = 'none';
             }
@@ -1224,7 +1357,7 @@
         // 7. COMPARTIR ENLACE COMPRIMIDO O DESCARGAR HTML AUTÓNOMO
         // =====================================================================
         function openShareModal() {
-            const hasLocalFiles = appState.doors.some(d => d.image && d.image.startsWith('data:'));
+            const hasLocalFiles = appState.doors.some(d => d.image && d.image.startsWith('data:') && d.image.length >= 18000);
             const notice = document.getElementById('local-media-notice');
             const linkSection = document.getElementById('share-link-section');
 
@@ -1236,7 +1369,7 @@
                 linkSection.classList.remove('opacity-60');
             }
 
-            // Construir payload compacto (excluyendo archivos base64 pesados de la URL)
+            // Construir payload compacto (incluye URLs públicas o imágenes base64 ligeras)
             const compactPayload = {
                 t: appState.theme,
                 c: appState.cover,
@@ -1245,16 +1378,64 @@
                     t: d.title,
                     m: d.message,
                     c: d.coupon || '',
-                    i: (d.image && !d.image.startsWith('data:')) ? d.image : '',
-                    y: (d.image && !d.image.startsWith('data:')) ? d.mediaType : 'none'
+                    i: (d.image && (!d.image.startsWith('data:') || d.image.length < 18000)) ? d.image : '',
+                    y: (d.image && (!d.image.startsWith('data:') || d.image.length < 18000)) ? d.mediaType : 'none'
                 }))
             };
 
             const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
             const baseUrl = window.location.href.split('#')[0].split('?')[0];
             document.getElementById('share-url-box').value = `${baseUrl}#c=${compressed}`;
+            const shortenBtn = document.getElementById('btn-shorten-url');
+            if (shortenBtn) shortenBtn.disabled = false;
 
             openModal('modal-share');
+        }
+
+        // Acorta el enlace generado usando la API pública gratuita de TinyURL / is.gd
+        async function shortenShareUrl() {
+            const input = document.getElementById('share-url-box');
+            const longUrl = input.value;
+            if (!longUrl || !longUrl.startsWith('http')) {
+                showToast("Publica primero en GitHub Pages para acortar el link", "⚠️");
+                return;
+            }
+            const btn = document.getElementById('btn-shorten-url');
+            btn.disabled = true;
+            showToast(I18N[appState.lang].shorteningMsg, "✂️");
+
+            try {
+                const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`);
+                if (res.ok) {
+                    const shortUrl = (await res.text()).trim();
+                    if (shortUrl.startsWith('http')) {
+                        input.value = shortUrl;
+                        copyShareUrl();
+                        showToast(I18N[appState.lang].shortenedToast, "🎉");
+                        btn.disabled = false;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("TinyURL error:", e);
+            }
+
+            try {
+                const res2 = await fetch(`https://is.gd/create.php?format=simple&url=${encodeURIComponent(longUrl)}`);
+                if (res2.ok) {
+                    const shortUrl2 = (await res2.text()).trim();
+                    if (shortUrl2.startsWith('http')) {
+                        input.value = shortUrl2;
+                        copyShareUrl();
+                        showToast(I18N[appState.lang].shortenedToast, "🎉");
+                        btn.disabled = false;
+                        return;
+                    }
+                }
+            } catch (e2) {}
+
+            btn.disabled = false;
+            copyShareUrl();
         }
 
         function copyShareUrl() {
