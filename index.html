@@ -488,7 +488,7 @@
                         </button>
                     </div>
                     <button type="button" id="btn-shorten-url" onclick="shortenShareUrl()" class="w-full py-2 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        <span>✂️</span> <span data-i18n="shortenBtn">Acortar Enlace (Link Corto Gratis)</span>
+                        <span>🔗</span> <span data-i18n="copyBtn">Copiar Enlace Listo</span>
                     </button>
                 </div>
 
@@ -1091,26 +1091,39 @@
                         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                         const hdDataUrl = canvas.toDataURL('image/jpeg', 0.78);
 
-                        // Generar también versión ultra-compacta (300px) por si falla la nube, para que viaje dentro de la URL
-                        const miniCanvas = document.createElement('canvas');
-                        const miniMax = 300;
-                        let mw = img.width, mh = img.height;
-                        if (mw > miniMax) { mh = Math.round((mh * miniMax) / mw); mw = miniMax; }
-                        miniCanvas.width = mw; miniCanvas.height = mh;
-                        miniCanvas.getContext('2d').drawImage(img, 0, 0, mw, mh);
-                        const compactDataUrl = miniCanvas.toDataURL('image/jpeg', 0.55);
-
-                        modalMediaData = compactDataUrl;
+                        modalMediaData = hdDataUrl;
                         modalMediaType = 'image';
                         document.getElementById('ed-url').value = '';
                         updateModalPreview();
 
-                        // Intentar subir versión HD a la nube (ImgBB / pomf.lain.la)
                         await uploadMediaToPublicHost(hdDataUrl, 'photo.jpg', 'image');
                     };
                     img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
+            }
+        }
+
+        // Acorta o prepara el enlace generado para copiarlo de forma confiable
+        async function shortenShareUrl() {
+            const input = document.getElementById('share-url-box');
+            const longUrl = input.value.trim();
+            if (!longUrl || !longUrl.startsWith('http')) {
+                showToast("Publica primero en GitHub Pages para generar un enlace público", "⚠️");
+                return;
+            }
+            copyShareUrl();
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('share-url-box');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(I18N[appState.lang].copiedToast, '🔗');
+            } catch (e) {
+                showToast("Selecciona el enlace y cópialo manualmente", "📋");
             }
         }
 
@@ -1420,12 +1433,12 @@
             if (notice) notice.classList.add('hidden');
 
             const compactPayload = {
-                t: appState.theme,
-                c: appState.cover,
-                doors: appState.doors.map(d => ({
-                    e: d.emoji,
-                    t: d.title,
-                    m: d.message,
+                t: appState.theme || 'wine',
+                c: appState.cover || {},
+                doors: (appState.doors || []).map(d => ({
+                    e: d.emoji || '❤️',
+                    t: d.title || '',
+                    m: d.message || '',
                     c: d.coupon || '',
                     s: d.music || '',
                     i: d.image || '',
@@ -1433,11 +1446,27 @@
                 }))
             };
 
-            const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
-            const baseUrl = window.location.origin + window.location.pathname;
-            const shareUrl = `${baseUrl}#c=${compressed}`;
+            const jsonStr = JSON.stringify(compactPayload);
+            let encoded = '';
 
-            document.getElementById('share-url-box').value = shareUrl;
+            if (typeof LZString !== 'undefined' && typeof LZString.compressToEncodedURIComponent === 'function') {
+                encoded = LZString.compressToEncodedURIComponent(jsonStr);
+            } else {
+                const bytes = new TextEncoder().encode(jsonStr);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                encoded = encodeURIComponent(btoa(bin));
+            }
+
+            const baseUrl = (window.location.origin && window.location.origin !== 'null')
+                ? (window.location.origin + window.location.pathname)
+                : window.location.href.split('#')[0].split('?')[0];
+            const shareUrl = `${baseUrl}#c=${encoded}`;
+
+            const urlBox = document.getElementById('share-url-box');
+            if (urlBox) {
+                urlBox.value = shareUrl;
+            }
             openModal('modal-share');
         }
 
