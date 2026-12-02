@@ -319,7 +319,7 @@
                 <button type="button" onclick="closeModal('modal-edit-door')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
             </div>
 
-            <form onsubmit="saveDoorForm(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+            <form id="form-edit-door" onsubmit="saveDoorForm(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
                 <div>
                     <label class="block text-xs font-bold mb-1" data-i18n="labelEmoji">Emoji</label>
                     <div class="flex items-center gap-2">
@@ -383,7 +383,7 @@
                     <button type="button" onclick="resetSingleDoor()" class="text-xs opacity-60 hover:opacity-100 underline" data-i18n="resetDoorBtn">Restaurar</button>
                     <div class="flex gap-2">
                         <button type="button" onclick="closeModal('modal-edit-door')" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-black/5" data-i18n="cancelBtn">Cancelar</button>
-                        <button type="submit" class="px-6 py-2 rounded-xl text-xs font-bold bg-[#24070c] text-[#fdfbf7]" data-i18n="saveBtn">Guardar</button>
+                        <button type="button" id="btn-save-door" onclick="saveDoorForm(event)" class="px-6 py-2 rounded-xl text-xs font-bold bg-[#24070c] text-[#fdfbf7]" data-i18n="saveBtn">Guardar</button>
                     </div>
                 </div>
             </form>
@@ -711,6 +711,7 @@
         let activeDoorNum = 1;
         let modalMediaData = '';
         let modalMediaType = 'none';
+        let isUploadingMedia = false;
         let openedRecipientDoors = [];
         let currentCalendarStorageKey = 'loveadvent_opened_default';
 
@@ -1087,12 +1088,12 @@
                     const img = new Image();
                     img.onload = async () => {
                         const canvas = document.createElement('canvas');
-                        const maxW = 800;
+                        const maxW = 900;
                         let w = img.width, h = img.height;
                         if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
                         canvas.width = w; canvas.height = h;
                         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        const hdDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                        const hdDataUrl = canvas.toDataURL('image/jpeg', 0.8);
 
                         modalMediaData = hdDataUrl;
                         modalMediaType = 'image';
@@ -1104,6 +1105,104 @@
                     img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
+            }
+        }
+
+        // Sube fotos a un servidor público gratuito (ImgBB / Telegraph) para que la URL compartida sea corta y rápida
+        async function uploadMediaToPublicHost(fileOrDataUrl, filename, type) {
+            isUploadingMedia = true;
+            const saveBtn = document.getElementById('btn-save-door');
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.classList.add('opacity-50', 'cursor-wait');
+            }
+            showToast(I18N[appState.lang].uploadingMediaMsg || "Subiendo foto...", "☁️");
+
+            let base64Clean = '';
+            let blobData = null;
+
+            if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.includes(',')) {
+                base64Clean = fileOrDataUrl.split(',')[1];
+                try {
+                    const resBlob = await fetch(fileOrDataUrl);
+                    blobData = await resBlob.blob();
+                } catch (e) {}
+            } else if (fileOrDataUrl instanceof Blob) {
+                blobData = fileOrDataUrl;
+                base64Clean = await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+                    r.onerror = () => resolve('');
+                    r.readAsDataURL(fileOrDataUrl);
+                });
+            }
+
+            // 1. Intentar con ImgBB (soporta CORS desde GitHub Pages)
+            if (base64Clean) {
+                try {
+                    const fdImgbb = new FormData();
+                    fdImgbb.append('image', base64Clean);
+                    const resImgbb = await fetch('https://api.imgbb.com/1/upload?key=2d46e8e729713163002b2a44c3c864e7', {
+                        method: 'POST',
+                        body: fdImgbb
+                    });
+                    if (resImgbb.ok) {
+                        const jsonImgbb = await resImgbb.json();
+                        if (jsonImgbb?.success && jsonImgbb?.data?.url) {
+                            modalMediaData = jsonImgbb.data.url;
+                            modalMediaType = 'image';
+                            document.getElementById('ed-url').value = jsonImgbb.data.url;
+                            updateModalPreview();
+                            finishUploadState();
+                            showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                            return;
+                        }
+                    }
+                } catch (e1) {
+                    console.warn("ImgBB upload error:", e1);
+                }
+            }
+
+            // 2. Respaldo con FreeImage.host vía FormData
+            if (base64Clean) {
+                try {
+                    const fdFree = new FormData();
+                    fdFree.append('key', '6d207e02198a847aa98d0a2a901485a5');
+                    fdFree.append('action', 'upload');
+                    fdFree.append('source', base64Clean);
+                    fdFree.append('format', 'json');
+                    const resFree = await fetch('https://freeimage.host/api/1/upload', {
+                        method: 'POST',
+                        body: fdFree
+                    });
+                    if (resFree.ok) {
+                        const jsonFree = await resFree.json();
+                        const uploadedUrl = jsonFree?.image?.url || jsonFree?.image?.display_url;
+                        if (uploadedUrl) {
+                            modalMediaData = uploadedUrl;
+                            modalMediaType = 'image';
+                            document.getElementById('ed-url').value = uploadedUrl;
+                            updateModalPreview();
+                            finishUploadState();
+                            showToast(I18N[appState.lang].uploadedMediaToast, "✅");
+                            return;
+                        }
+                    }
+                } catch (e2) {
+                    console.warn("FreeImage upload error:", e2);
+                }
+            }
+
+            finishUploadState();
+            showToast("✅ Foto lista dentro del enlace", "📸");
+        }
+
+        function finishUploadState() {
+            isUploadingMedia = false;
+            const saveBtn = document.getElementById('btn-save-door');
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('opacity-50', 'cursor-wait');
             }
         }
 
@@ -1283,14 +1382,28 @@
         }
 
         async function saveDoorForm(e) {
-            e.preventDefault();
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (isUploadingMedia) {
+                showToast("Espera un segundo mientras termina de subirse la foto...", "⏳");
+                return;
+            }
+            const titleInput = document.getElementById('ed-title');
+            const msgInput = document.getElementById('ed-message');
+            if (!titleInput.value.trim() || !msgInput.value.trim()) {
+                showToast("Escribe un título y un mensaje antes de guardar", "⚠️");
+                return;
+            }
+
             const idx = appState.doors.findIndex(d => d.day === activeDoorNum);
             if (idx !== -1) {
                 appState.doors[idx] = {
                     ...appState.doors[idx],
                     emoji: document.getElementById('ed-emoji').value.trim() || '❤️',
-                    title: document.getElementById('ed-title').value.trim(),
-                    message: document.getElementById('ed-message').value.trim(),
+                    title: titleInput.value.trim(),
+                    message: msgInput.value.trim(),
                     coupon: document.getElementById('ed-coupon').value.trim(),
                     music: document.getElementById('ed-music').value.trim(),
                     image: modalMediaData,
@@ -1298,8 +1411,8 @@
                     customized: true
                 };
                 await saveDraftToDB();
-                renderDoorsGrid();
                 closeModal('modal-edit-door');
+                renderDoorsGrid();
                 showToast(I18N[appState.lang].savedToast, '💾');
             }
         }
