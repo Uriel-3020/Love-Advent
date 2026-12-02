@@ -350,14 +350,6 @@
                     <input type="text" id="ed-coupon" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 bg-white text-sm">
                 </div>
 
-                <!-- Foto o Video desde PC o URL -->
-                <div class="bg-black/5 p-3.5 rounded-2xl border border-black/10 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-xs font-bold" data-i18n="labelMedia">Foto o Video (Opcional)</label>
-                        <button type="button" id="btn-clear-media" onclick="clearModalMedia()" class="hidden text-[11px] text-red-600 font-bold hover:underline" data-i18n="removeMedia">Quitar</button>
-                    </div>
-
-                    <label class="flex flex-col items-center justify-center w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-black/25 hover:border-[#b08222] bg-white cursor-pointer text-center transition">
                 <!-- Foto desde PC o URL -->
                 <div class="bg-black/5 p-3.5 rounded-2xl border border-black/10 space-y-2">
                     <div class="flex items-center justify-between">
@@ -493,18 +485,7 @@
                     <p id="share-status-hint" class="text-[11px] opacity-70 mt-2 leading-relaxed"></p>
                 </div>
 
-                <!-- Opción 2: Descargar archivo independiente con el regalo listo -->
-                <div class="bg-white p-4 rounded-2xl border border-black/15 shadow-sm">
-                    <h4 class="font-bold text-sm mb-1" data-i18n="shareOpt2Title">📄 Opción 2: Descargar Archivo Regalo (.html)</h4>
-                    <p class="text-xs opacity-75 mb-3 leading-relaxed" data-i18n="shareOpt2Desc">
-                        Ideal si estás probando en local o quieres enviar el archivo directo con tu calendario ya integrado.
-                    </p>
-                    <button type="button" onclick="downloadStandaloneGift()" class="w-full py-2.5 rounded-xl bg-black/5 hover:bg-black/10 border border-black/15 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        <span>⬇️</span> <span data-i18n="downloadGiftBtn">Descargar LoveAdvent_Gift.html</span>
-                    </button>
-                </div>
-
-                <!-- Aviso si alguna foto local no pudo subirse -->
+                <!-- Aviso si alguna foto local es muy pesada para acortadores -->
                 <div id="local-media-notice" class="hidden bg-amber-50 border border-amber-300 p-3.5 rounded-2xl text-xs text-amber-900 leading-relaxed">
                     <strong data-i18n="heavyMediaTitle">📸 Nota sobre fotos:</strong>
                     <span data-i18n="heavyMediaDesc">Si alguna foto no terminó de subirse, vuelve a abrir esa puerta y espera el aviso verde "✅ Foto subida" antes de compartir.</span>
@@ -1508,33 +1489,42 @@
         }
 
         function openShareModal() {
-            const notice = document.getElementById('local-media-notice');
-            if (notice) notice.classList.add('hidden');
-
-            const { url: shareUrl, isHttp } = buildShareableUrl();
-            const urlBox = document.getElementById('share-url-box');
-            const hintEl = document.getElementById('share-status-hint');
-
-            if (urlBox) {
-                urlBox.value = shareUrl;
-            }
-
-            if (hintEl) {
-                if (!isHttp) {
-                    hintEl.textContent = appState.lang === 'es'
-                        ? "Estás en vista previa local: usa 'Descargar LoveAdvent_Gift.html' o abre la app desde una URL web (http/https) para generar un link completo."
-                        : "You are in local preview: use 'Download LoveAdvent_Gift.html' or open from an http/https URL to get a full web link.";
-                } else {
-                    hintEl.textContent = appState.lang === 'es'
-                        ? "Al abrir este enlace, la otra persona verá directamente su calendario sin botones de edición."
-                        : "Opening this link takes your recipient straight to their gift view without editor controls.";
+            try {
+                const hasDataImages = (appState.doors || []).some(d => d.image && d.image.startsWith('data:'));
+                const notice = document.getElementById('local-media-notice');
+                if (notice) {
+                    if (hasDataImages) notice.classList.remove('hidden');
+                    else notice.classList.add('hidden');
                 }
-            }
 
-            openModal('modal-share');
+                const { url: shareUrl, isHttp } = buildShareableUrl();
+                const urlBox = document.getElementById('share-url-box');
+                const hintEl = document.getElementById('share-status-hint');
+
+                if (urlBox) {
+                    urlBox.value = shareUrl;
+                }
+
+                if (hintEl) {
+                    if (!isHttp) {
+                        hintEl.textContent = appState.lang === 'es'
+                            ? "Estás en vista previa local: abre la app desde GitHub Pages (http/https) para generar un link completo."
+                            : "You are in local preview: open from GitHub Pages (http/https) to get a full web link.";
+                    } else {
+                        hintEl.textContent = appState.lang === 'es'
+                            ? "Al abrir este enlace, la otra persona verá directamente su calendario sin botones de edición."
+                            : "Opening this link takes your recipient straight to their gift view without editor controls.";
+                    }
+                }
+
+                openModal('modal-share');
+            } catch (err) {
+                console.error("Error en openShareModal:", err);
+                showToast("Error al generar el enlace: " + err.message, "⚠️");
+            }
         }
 
-        // Acorta el enlace generado cuando está publicado en HTTP/HTTPS y copia el resultado
+        // Acorta el enlace generado usando is.gd (JSONP sin CORS) / spoo.me / clck.ru y copia el resultado
         async function shortenShareUrl() {
             const input = document.getElementById('share-url-box');
             let longUrl = input ? input.value.trim() : '';
@@ -1545,12 +1535,6 @@
 
             if (!longUrl.startsWith('http://') && !longUrl.startsWith('https://')) {
                 copyShareUrl();
-                showToast(
-                    appState.lang === 'es'
-                        ? "Hash copiado. Publica en una URL web para acortar enlaces."
-                        : "Hash copied. Host on an http/https URL to shorten links.",
-                    "⚠️"
-                );
                 return;
             }
 
@@ -1558,6 +1542,44 @@
             if (btn) btn.disabled = true;
             showToast(I18N[appState.lang].shorteningMsg, "✂️");
 
+            // 1. Intentar con is.gd vía JSONP (evita bloqueos CORS en GitHub Pages)
+            try {
+                const shortIsGd = await new Promise((resolve) => {
+                    const cbName = 'isgd_cb_' + Date.now();
+                    const script = document.createElement('script');
+                    const timer = setTimeout(() => {
+                        delete window[cbName];
+                        script.remove();
+                        resolve(null);
+                    }, 5000);
+
+                    window[cbName] = (data) => {
+                        clearTimeout(timer);
+                        delete window[cbName];
+                        script.remove();
+                        resolve(data && data.shorturl ? data.shorturl : null);
+                    };
+
+                    script.src = `https://is.gd/create.php?format=json&callback=${cbName}&url=${encodeURIComponent(longUrl)}`;
+                    script.onerror = () => {
+                        clearTimeout(timer);
+                        delete window[cbName];
+                        script.remove();
+                        resolve(null);
+                    };
+                    document.body.appendChild(script);
+                });
+
+                if (shortIsGd && shortIsGd.startsWith('http')) {
+                    if (input) input.value = shortIsGd;
+                    copyTextFallback(shortIsGd);
+                    showToast(I18N[appState.lang].shortenedToast, "🎉");
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+            } catch (e0) {}
+
+            // 2. Respaldo con spoo.me
             try {
                 const bodyParams = new URLSearchParams();
                 bodyParams.append('url', longUrl);
@@ -1579,10 +1601,9 @@
                         return;
                     }
                 }
-            } catch (e) {
-                console.warn("spoo.me error:", e);
-            }
+            } catch (e) {}
 
+            // 3. Respaldo con clck.ru
             try {
                 const res2 = await fetch(`https://clck.ru/--?url=${encodeURIComponent(longUrl)}`);
                 if (res2.ok) {
@@ -1595,9 +1616,7 @@
                         return;
                     }
                 }
-            } catch (e2) {
-                console.warn("clck.ru error:", e2);
-            }
+            } catch (e2) {}
 
             if (btn) btn.disabled = false;
             copyShareUrl();
